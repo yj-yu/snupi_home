@@ -24,6 +24,10 @@
   path: publications.html
   section_id: publications
 
+- name: Projects
+  path: projects.html
+  section_id: projects
+
 # - name: Teaching
 #   path: teaching.html
 #   section_id: teachings

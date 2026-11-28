@@ -1,0 +1,38 @@
+---
+layout: default
+title: Projects
+section_id: projects
+---
+
+<link rel="stylesheet" href="{{site.baseurl}}/css/projects.css"><div class="full site-page-hero"><div class="row"><div class="large-12 columns">{% include section-header.html title="PROJECTS" tagline=" " color="#1b2944" class="big" %}</div></div><div class="spacing"></div></div><div class="project-proposals layout-a project-tabbed" data-project-tabs>
+  <p class="proposal-intro">Selected work in embodied intelligence, robot learning and multimodal AI.</p>
+  <div class="project-tabs" role="tablist" aria-label="Project categories">
+    <button type="button" id="research-tab" role="tab" aria-selected="true" aria-controls="research-projects" tabindex="0">Research Projects <span>06</span></button>
+    <button type="button" id="side-tab" role="tab" aria-selected="false" aria-controls="side-projects" tabindex="-1">Side Projects <span>01</span></button>
+  </div>
+  <section id="research-projects" role="tabpanel" aria-labelledby="research-tab">
+    <div class="project-grid">
+      <article class="project-card"><div class="project-visual"><img src="images/papers/humanoidtoolbench-overview.png" alt="HumanoidToolBench research overview" loading="lazy"></div><div class="project-copy"><div class="project-label">Humanoid robotics</div><h3>HumanoidToolBench</h3><p>Evaluating how humanoids select and use tools, from stationary tasks to mobile execution.</p><a class="project-link" href="https://arxiv.org/abs/2610.02089" target="_blank" rel="noopener">Read paper <span aria-hidden="true">↗</span></a></div></article>
+      <article class="project-card"><div class="project-visual"><img src="images/papers/realtime_policy.png" alt="Real-Time Robot Policies research overview" loading="lazy"></div><div class="project-copy"><div class="project-label">Robot learning</div><h3>Real-Time Robot Policies</h3><p>Making autoregressive policies execute in real time for responsive robot control.</p><a class="project-link" href="https://oddqueue.github.io/realfast/" target="_blank" rel="noopener">Project website <span aria-hidden="true">↗</span></a></div></article>
+      <article class="project-card"><div class="project-visual"><img src="images/papers/ponderpounce.png" alt="PonderPounce research overview" loading="lazy"></div><div class="project-copy"><div class="project-label">Multimodal robot control</div><h3>PonderPounce</h3><p>Using a pretrained multimodal model to provide episode context for robot control.</p><a class="project-link" href="https://arxiv.org/abs/2608.24115" target="_blank" rel="noopener">Read paper <span aria-hidden="true">↗</span></a></div></article>
+      <article class="project-card"><div class="project-visual"><img src="images/papers/d2e.png" alt="D2E research overview" loading="lazy"></div><div class="project-copy"><div class="project-label">Vision–action learning</div><h3>D2E</h3><p>Scaling vision–action pretraining with desktop data for transfer to embodied tasks.</p><a class="project-link" href="https://arxiv.org/abs/2510.05684" target="_blank" rel="noopener">Read paper <span aria-hidden="true">↗</span></a></div></article>
+      <article class="project-card"><div class="project-visual"><img src="images/papers/costnav.png" alt="CostNav research overview" loading="lazy"></div><div class="project-copy"><div class="project-label">Robot navigation</div><h3>CostNav</h3><p>Evaluating physical AI navigation through the economic costs of real-world operation.</p><a class="project-link" href="https://arxiv.org/abs/2511.20216" target="_blank" rel="noopener">Read paper <span aria-hidden="true">↗</span></a></div></article>
+      <article class="project-card"><div class="project-visual"><img src="images/papers/guidedog.png" alt="GuideDog research overview" loading="lazy"></div><div class="project-copy"><div class="project-label">Accessible AI</div><h3>GuideDog</h3><p>Egocentric multimodal data for accessibility-aware guidance for blind and low-vision users.</p><a class="project-link" href="https://arxiv.org/abs/2503.12844" target="_blank" rel="noopener">Read paper <span aria-hidden="true">↗</span></a></div></article>
+    </div>
+  </section>
+  <section id="side-projects" role="tabpanel" aria-labelledby="side-tab" hidden>
+    <article class="side-project-game">
+      <div class="game-gallery">
+        <figure><a href="images/projects/gwanak-rpg-campus.png" target="_blank" rel="noopener"><img src="images/projects/gwanak-rpg-campus.png" alt="Gwanak RPG campus overview with quests, campus buildings and a map" loading="lazy"></a><figcaption>Explore Gwanak campus</figcaption></figure>
+        <figure><a href="images/projects/gwanak-rpg-campus-life.png" target="_blank" rel="noopener"><img src="images/projects/gwanak-rpg-campus-life.png" alt="Gwanak RPG engineering buildings with academic goals and a campus history quiz" loading="lazy"></a><figcaption>Classes, quests &amp; campus life</figcaption></figure>
+      </div>
+      <div class="game-details">
+        <div class="game-heading"><div><div class="project-label">Browser game · In development</div><h3>Gwanak RPG</h3><p class="game-credit">Created by Youngjae Yu</p></div><a class="game-play" href="https://yj-yu.github.io/gwanak-rpg/" target="_blank" rel="noopener">Play game <span aria-hidden="true">↗</span></a></div>
+        <p>Explore Seoul National University's Gwanak campus in a browser-based 3D RPG, with classes, quests and campus life.</p>
+        <div class="game-notes"><p><strong>In development</strong> Server-saved characters and a shared world where players can appear as NPCs while offline.</p><p><strong>Looking ahead</strong> An open world that keeps evolving with AI. The project is actively being developed, and feedback and collaborators are welcome.</p></div>
+      </div>
+    </article>
+  </section>
+  <p class="proposal-footnote">For funded research and partnerships, see <a href="aboutus.html">Grants &amp; Industry Collaborations ↗</a>.</p>
+</div>
+<script src="{{site.baseurl}}/javascripts/project-tabs.js" defer></script>
