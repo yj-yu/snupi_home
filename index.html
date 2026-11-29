@@ -972,22 +972,34 @@ section_id: home
   }
 }
 
-/* Seasonal artwork follows the hero content and photograph. */
-.winter-hero-flight { position:relative; width:280px; height:166px; margin:20px 0 0 -36px; pointer-events:none; }
-.winter-hero-flight img { position:relative; display:block; width:100%; height:auto; transform:rotate(8deg); z-index:1; }
-.winter-hero-flight svg { position:absolute; width:120px; height:55px; right:-38px; top:88px; color:#c9daea; opacity:.8; }
-.home-projects-hero-wrap .projects-orbit { position:relative; }
-.home-projects-hero-wrap .projects-orbit .winter-photo-wave { position:absolute; left:auto; right:-116px; top:auto; bottom:0; transform:rotate(-4deg); width:92px; height:138px; max-width:none; object-fit:contain; border:0; border-radius:0; box-shadow:none; z-index:3; pointer-events:none; filter:drop-shadow(0 3px 3px rgba(50,66,90,.07)); }
-.christmas-off .winter-hero-flight, .christmas-off .winter-photo-wave { display:none!important; }
-@media only screen and (max-width:1180px) {
-  .winter-hero-flight { margin-left:0; }
-  .home-projects-hero-wrap .projects-orbit .winter-photo-wave { right:-102px; width:84px; height:125px; }
+/* A winter scene frames the hero, independently of the two content columns. */
+html:not(.christmas-off) .winter-home #main .home-projects-hero-wrap { padding-top:76px; padding-bottom:142px; position:relative; }
+.winter-hero-flight { position:absolute; left:clamp(12px,1.8vw,32px); bottom:26px; width:248px; height:155px; margin:0; pointer-events:none; z-index:2; }
+.winter-hero-flight img { display:block; width:100%; height:auto; transform:rotate(5deg); }
+.winter-hero-flight svg { position:absolute; width:90px; height:48px; right:-27px; top:78px; color:#cfddf0; opacity:.7; }
+.winter-photo-wave { position:absolute; right:clamp(28px,4.5vw,86px); bottom:30px; width:84px; height:126px; object-fit:contain; pointer-events:none; z-index:2; }
+.winter-hero-snowbank { position:absolute; bottom:0; left:0; width:100%; height:70px; pointer-events:none; z-index:0; }
+.winter-hero-snowbank svg { display:block; width:100%; height:100%; }
+.snow-tree { position:absolute; bottom:26px; width:27px; height:42px; background:#e8effd; clip-path:polygon(50% 0,76% 30%,65% 30%,88% 56%,74% 56%,100% 88%,56% 88%,56% 100%,44% 100%,44% 88%,0 88%,26% 56%,12% 56%,35% 30%,24% 30%); }
+.tree-left { left:20%; transform:scale(.8); }
+.tree-right { right:16%; }
+.home-projects-hero-wrap .projects-orbit { transform:none; }
+.christmas-off .winter-hero-flight, .christmas-off .winter-photo-wave, .christmas-off .winter-hero-snowbank { display:none!important; }
+@media only screen and (max-width:1024px) {
+ html:not(.christmas-off) .winter-home #main .home-projects-hero-wrap { padding-top:48px!important; padding-bottom:138px; }
+ .winter-hero-flight { width:215px; height:138px; bottom:19px; }
+ .winter-photo-wave { right:7%; width:74px; height:112px; bottom:25px; }
 }
 @media only screen and (max-width:767px) {
-  .winter-hero-flight { width:220px; height:136px; margin:18px 0 8px; }
-  .winter-hero-flight svg { width:100px; right:-24px; top:73px; }
-  html:not(.christmas-off) .winter-home .home-projects-hero-wrap .projects-orbit { width:calc(100% - 64px)!important; max-width:calc(100% - 64px)!important; margin-left:0!important; margin-right:64px!important; }
-  .home-projects-hero-wrap .projects-orbit .winter-photo-wave { right:-65px; width:54px; height:82px; }
+ html:not(.christmas-off) .winter-home #main .home-projects-hero-wrap { padding-bottom:120px; }
+ .home-projects-hero-wrap .projects-hero { row-gap:18px; }
+ .winter-hero-flight { left:8px; bottom:17px; width:174px; height:110px; }
+ .winter-hero-flight svg { top:57px; width:70px; right:-21px; }
+ .winter-photo-wave { right:20px; bottom:24px; width:59px; height:89px; }
+ .winter-hero-snowbank { height:43px; }
+ .snow-tree { width:18px; height:30px; bottom:18px; }
+ .tree-left { left:52%; }
+ .tree-right { right:5%; transform:scale(.65); }
 }
 
 </style>
@@ -1014,20 +1026,23 @@ section_id: home
               <a class="home-projects-hero-button is-primary" href="publications.html">Explore Our Research</a>
               <a class="home-projects-hero-button" href="members.html">Meet Our Members</a>
             </div>
-            <div class="winter-hero-flight" aria-hidden="true">
-              <img src="images/home/christmas-robot-sleigh.png" alt="">
-              <svg viewBox="0 0 120 55" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 9C35 2 61 20 112 12"/><path d="M18 24C55 18 71 34 117 28" stroke-dasharray="3 7"/><path d="M45 40c25-2 41 8 68 3"/></svg>
-            </div>
+
           </div>
           <div class="projects-orbit">
             <img class="projects-orbit-holly" src="images/home/christmas/06_photo_holly_corner.png" alt="" aria-hidden="true">
             <img src="images/home/pi-lab-group-photo.jpg" alt="PI Lab members">
             <p class="projects-orbit-caption">PI LAB · AUTUMN 2026</p>
-            <img class="winter-photo-wave" src="images/home/christmas-humanoid-cookie.png" alt="" aria-hidden="true">
+
           </div>
         </section>
         </div>
     </div>
+    <div class="winter-hero-snowbank" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 30Q200 45 440 75Q720 100 1000 75Q1240 45 1440 30V80H0Z" fill="#f1f5fe"/><path d="M0 45Q200 52 440 78Q720 102 1000 78Q1240 52 1440 45V80H0Z" fill="#fff"/></svg><span class="snow-tree tree-left"></span><span class="snow-tree tree-right"></span></div>
+            <div class="winter-hero-flight" aria-hidden="true">
+              <img src="images/home/christmas-robot-sleigh.png" alt="">
+              <svg viewBox="0 0 120 55" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 9C35 2 61 20 112 12"/><path d="M18 24C55 18 71 34 117 28" stroke-dasharray="3 7"/><path d="M45 40c25-2 41 8 68 3"/></svg>
+            </div>
+            <img class="winter-photo-wave" src="images/home/christmas-humanoid-cookie.png" alt="" aria-hidden="true">
   </header>
   <div class='home-after-hero-spacing'></div>
 
