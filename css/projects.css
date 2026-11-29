@@ -10,6 +10,7 @@
 .project-tabbed [role="tabpanel"][hidden] { display:none !important; }
 .project-tabbed .project-card { display:flex; flex-direction:column; }
 .project-tabbed .project-card .project-copy { display:flex; flex:1; flex-direction:column; align-items:flex-start; }
+.project-tabbed .project-card .project-copy { min-width:0; }
 .project-tabbed .project-card .project-link { margin-top:auto; }
 .proposal-switch { display:flex; justify-content:flex-end; gap:5px; margin:12px 0 0; font-size:11px; }
 .proposal-switch a { color:#77869a; padding:5px 9px; border-radius:4px; }
@@ -92,9 +93,9 @@
  .project-feature .project-visual { height:180px; }
  .project-feature h3 { font-size:25px; }
  .project-grid { grid-template-columns:1fr; gap:27px; }
- .project-card { display:grid; grid-template-columns:112px minmax(0,1fr); gap:16px; }
+ .project-card { display:grid; grid-template-columns:clamp(80px,25vw,112px) minmax(0,1fr); gap:14px; }
  .project-card .project-visual { height:106px; margin:0; padding:9px; }
- .project-card h3 { font-size:17px; margin:4px 0 7px; }
+ .project-card h3 { font-size:17px; margin:4px 0 7px; max-width:100%; text-wrap:balance; }
  .project-card p { font-size:12px; line-height:1.6; }
  .project-label { font-size:10px; }
  .side-projects { margin-top:37px; }
@@ -108,4 +109,10 @@
  .project-row .project-visual { height:96px; padding:7px; }
  .project-row h3 { font-size:18px; }
  .project-row p { font-size:12px; line-height:1.6; }
+}
+
+@media(max-width:400px) {
+ .game-heading { flex-direction:column; gap:15px; }
+ .game-heading > div { min-width:0; width:100%; }
+ .game-heading h3 { white-space:nowrap; }
 }
