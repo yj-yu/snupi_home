@@ -1043,6 +1043,7 @@ ul.shortcode-list i {
 .christmas-off .christmas-toggle:hover .christmas-bell { opacity: 0.85; }
 .christmas-off .christmas-toggle::before { opacity: 0; }
 .christmas-off .home-winter-scene,
+.christmas-off .winter-hero-accents,
 .christmas-off .winter-welcome-row .winter-title-character,
 .christmas-off .projects-orbit .projects-orbit-holly { display: none !important; }
 .christmas-off .winter-home #main { padding-bottom: 28px; }
@@ -8539,7 +8540,7 @@ svg:not(:root) {
 /* Keep paper titles as the primary reading cue and distinguish PI Lab authors
    without competing with the title color. */
 .publication-card h3 {
-  font-size: 1.38rem !important;
+  font-size: 1.32rem !important;
   font-weight: 800 !important;
   line-height: 1.28 !important;
 }
@@ -8551,7 +8552,7 @@ svg:not(:root) {
 
 @media only screen and (max-width: 640px) {
   .publication-card h3 {
-    font-size: 1.06rem !important;
+    font-size: 1.03rem !important;
     line-height: 1.28 !important;
   }
 }

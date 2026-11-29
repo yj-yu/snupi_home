@@ -1,9 +1,10 @@
+{% assign navigation_version = site.time | date: "%Y%m%d%H%M%S" %}
 <div class='contain-to-grid sticky{% if page.section_id == "home" %} winter-header{% endif %}'>
   <nav class='top-bar' data-options='sticky_on: large' data-topbar=''>
     <ul class='title-area'>
       <li class='name'>
         <h1>
-          <a class="site-logo" href='{{site.baseurl}}/'>
+          <a class="site-logo" href='{{site.baseurl}}/?nav={{ navigation_version }}'>
             <span class="site-logo-winter-wrap">
               <img class="site-logo-full site-logo-animated site-logo-winter-base" alt="SNU PI Lab" src="{{site.baseurl}}/images/logo/{% if page.section_id == 'home' %}snu_pi_lab_christmas.svg{% else %}snu_pi_lab_flip_header.gif{% endif %}"/>
               {% if page.section_id == 'home' %}<img class="site-logo-full site-logo-animated site-logo-standard" alt="SNU PI Lab" src="{{site.baseurl}}/images/logo/snu_pi_lab_flip_header.gif"/>{% endif %}
@@ -27,18 +28,18 @@
 
           {% if item.children %}
             <li class="has-dropdown {{active_class}}">
-              <a href="{{site.baseurl}}/{{ item.path }}">{{ item.name }}</a>
+              <a href="{{site.baseurl}}/{{ item.path }}?nav={{ navigation_version }}">{{ item.name }}</a>
               <ul class='dropdown'>
                 {% for child in item.children %}
                   <li>
-                    <a href="{{site.baseurl}}/{{ child.path }}">{{ child.name }}</a>
+                    <a href="{{site.baseurl}}/{{ child.path }}?nav={{ navigation_version }}">{{ child.name }}</a>
                   </li>
                 {% endfor %}
               </ul>
             </li>
           {% else %}
             <li class="{{active_class}}">
-              <a href="{{site.baseurl}}/{{ item.path }}">{{ item.name }}</a>
+              <a href="{{site.baseurl}}/{{ item.path }}?nav={{ navigation_version }}">{{ item.name }}</a>
             </li>
           {% endif %}
         {% endfor %}

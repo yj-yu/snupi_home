@@ -21,13 +21,20 @@ section_id: home
   isolation: isolate;
 }
 
-.winter-title-character { display: none; }
+.winter-welcome-row { display: block; }
+.winter-hero-accents { align-items: center; display:flex; justify-content:space-between; gap:24px; margin:16px 0 0; max-width:330px; pointer-events:none; width:100%; }
+.winter-hero-accents img { display:block; height:auto; object-fit:contain; }
+.winter-hero-accents img:first-child { width:clamp(34px,3.5vw,48px); }
+.winter-hero-accents img:last-child { width:clamp(110px,12vw,150px); }
+
+@media only screen and (max-width:1180px) {
+  .winter-hero-accents { margin:12px auto 0; }
+}
 
 @media only screen and (max-width: 767px) {
   .winter-home #main .home-projects-hero-wrap { padding-top: 48px !important; }
-  .winter-welcome-row { align-items: center; display: grid; gap: 4px; grid-template-columns: 36px minmax(0, 1fr) 96px; }
-  .winter-welcome-row .winter-title-character { display: block; height: auto; max-width: 100%; width: 100%; }
-  .winter-home #main .winter-welcome-row .projects-hero-title { font-size: clamp(15px, 5.2vw, 27px); line-height: 1.15; white-space: nowrap; }
+  .winter-hero-accents { margin:12px auto 0; max-width:300px; width:85%; }
+  .winter-home #main .winter-welcome-row .projects-hero-title { font-size: clamp(24px, 6.8vw, 34px); line-height: 1.15; white-space: nowrap; }
   .home-winter-scene .edge-humanoid-cookie,
   .home-winter-scene .winter-robot-sleigh { display: none; }
 }
@@ -986,9 +993,7 @@ section_id: home
           <div class="projects-hero-heading">
             <div class="projects-title-group">
               <div class="winter-welcome-row">
-                <img class="winter-title-character" src="images/home/christmas-humanoid-cookie.png" alt="" aria-hidden="true">
                 <h1 class="projects-hero-title">Welcome to PI Lab</h1>
-                <img class="winter-title-character" src="images/home/christmas-robot-sleigh.png" alt="" aria-hidden="true">
               </div>
               <div class="projects-hero-rule"><span></span></div>
               <p class="projects-hero-subtitle">From Agentic to Physical Intelligence</p>
@@ -999,6 +1004,10 @@ section_id: home
             <div class="home-projects-hero-actions">
               <a class="home-projects-hero-button is-primary" href="publications.html">Explore Our Research</a>
               <a class="home-projects-hero-button" href="members.html">Meet Our Members</a>
+            </div>
+            <div class="winter-hero-accents" aria-hidden="true">
+              <img src="images/home/christmas-humanoid-cookie.png" alt="">
+              <img src="images/home/christmas-robot-sleigh.png" alt="">
             </div>
           </div>
           <div class="projects-orbit">

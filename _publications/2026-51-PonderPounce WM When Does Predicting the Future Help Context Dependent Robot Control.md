@@ -10,6 +10,10 @@ author:
   - name: "Yunsung Lee"
   - name: "Youngjae Yu"
 
+external:
+  - title: arXiv
+    url: https://arxiv.org/abs/2611.26996
+
 img: ponderpounce-wm.png
 
 keywords:
