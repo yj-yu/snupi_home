@@ -1022,10 +1022,6 @@ html:not(.christmas-off) .winter-home #main .home-projects-hero-wrap { padding-t
 .tree-left-small { left:24%; transform:scale(.52); bottom:11px; }
 .tree-right-small { right:20%; transform:scale(.55); bottom:10px; }
 .tree-right-tall { right:1%; transform:scale(1.12); bottom:27px; }
-.home-latest-heading .site-section-title-wrap { display:flex; align-items:center; gap:24px; width:min(650px,100%); margin:0 auto 34px; padding:0; }
-.home-latest-heading .site-section-title-wrap::before,.home-latest-heading .site-section-title-wrap::after { content:""!important; display:block!important; position:static!important; transform:none!important; height:1px!important; width:auto!important; flex:1; background:#e0e8f6!important; border:0!important; }
-.home-latest-heading .section-title { font-size:1.3rem!important; font-weight:600!important; letter-spacing:.06em; margin:0!important; padding:0!important; white-space:nowrap; }
-.home-latest-heading .section-title::before,.home-latest-heading .section-title::after { display:none!important; }
 @media only screen and (max-width:1024px) {
  html:not(.christmas-off) .winter-home #main .home-projects-hero-wrap { padding-top:48px!important; padding-bottom:140px; }
  .home-projects-hero-wrap .projects-hero { row-gap:24px; }
@@ -1039,8 +1035,6 @@ html:not(.christmas-off) .winter-home #main .home-projects-hero-wrap { padding-t
  .winter-photo-wave { width:56px; height:84px; bottom:20px; }
  .winter-hero-snowbank { height:62px; }
  .tree-left-small,.tree-right-small { display:none; }
- .home-latest-heading .site-section-title-wrap { gap:14px; margin-bottom:28px; }
- .home-latest-heading .section-title { font-size:1.08rem!important; letter-spacing:.025em; }
 }
 
 </style>
@@ -1081,17 +1075,17 @@ html:not(.christmas-off) .winter-home #main .home-projects-hero-wrap { padding-t
     <div class="winter-hero-snowbank" aria-hidden="true">
       <svg viewBox="0 0 1440 100" preserveAspectRatio="none" focusable="false">
         <defs>
-          <linearGradient id="hero-snow-left" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#eaf0fe"/><stop offset=".78" stop-color="#eef3ff"/><stop offset="1" stop-color="#f7f9ff" stop-opacity="0"/></linearGradient>
-          <linearGradient id="hero-snow-right" x1="1" y1="0" x2="0" y2="0"><stop stop-color="#eaf0fe"/><stop offset=".78" stop-color="#eef3ff"/><stop offset="1" stop-color="#f7f9ff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="hero-snow-left" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#eaf0fe" stop-opacity=".9"/><stop offset=".3" stop-color="#edf2fe" stop-opacity=".7"/><stop offset=".7" stop-color="#f4f7ff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="hero-snow-right" x1="1" y1="0" x2="0" y2="0"><stop stop-color="#eaf0fe" stop-opacity=".9"/><stop offset=".3" stop-color="#edf2fe" stop-opacity=".7"/><stop offset=".7" stop-color="#f4f7ff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
           <symbol id="hero-snow-pine" viewBox="0 0 32 40"><path d="M16 0 27 13H22L30 24H24L32 35H18V40H14V35H0L8 24H2L10 13H5Z"/></symbol>
         </defs>
-        <path d="M0 67C160 81 390 108 610 116L610 130C390 123 160 102 0 88Z" fill="url(#hero-snow-left)"/>
-        <path d="M1440 67C1280 81 1050 108 830 116L830 130C1050 123 1280 102 1440 88Z" fill="url(#hero-snow-right)"/>
+        <path d="M0 67C135 78 280 92 440 98L440 113C280 110 135 99 0 88Z" fill="url(#hero-snow-left)"/>
+        <path d="M1440 67C1305 78 1160 92 1000 98L1000 113C1160 110 1305 99 1440 88Z" fill="url(#hero-snow-right)"/>
         <g fill="#e2eafb" opacity=".8">
-          <use href="#hero-snow-pine" x="269" y="51" width="28" height="40"/>
-          <use href="#hero-snow-pine" x="327" y="71" width="20" height="28" opacity=".7"/>
-          <use href="#hero-snow-pine" x="1083" y="73" width="20" height="28" opacity=".65"/>
-          <use href="#hero-snow-pine" x="1144" y="55" width="29" height="40"/>
+          <use href="#hero-snow-pine" x="248" y="47" width="28" height="40"/>
+          <use href="#hero-snow-pine" x="314" y="65" width="20" height="28" opacity=".35"/>
+          <use href="#hero-snow-pine" x="1106" y="64" width="20" height="28" opacity=".35"/>
+          <use href="#hero-snow-pine" x="1164" y="48" width="29" height="40"/>
           <use href="#hero-snow-pine" x="1394" y="26" width="36" height="46"/>
         </g>
       </svg>
@@ -1106,7 +1100,7 @@ html:not(.christmas-off) .winter-home #main .home-projects-hero-wrap { padding-t
 
 
   
-  <div class='row home-latest-heading'>
+  <div class='row'>
     <div class='large-12 columns'>
       {% include section-header.html title="Our Latest Work" %}
     </div>
