@@ -10,7 +10,11 @@ author:
   - name: "Jeonghun Park"
   - name: "Youngjae Yu"
 
-img: comingsoon.jpg
+external:
+  - title: ACL Anthology
+    url: https://aclanthology.org/2026.findings-emnlp.1999/
+
+img: anchored-by-an-afterthought.png
 
 keywords:
   - name: Vlm

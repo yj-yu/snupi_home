@@ -12,7 +12,11 @@ author:
   - name: "Youngjae Yu"
   - name: "Sung-Bae Cho"
 
-img: comingsoon.jpg
+external:
+  - title: arXiv
+    url: https://arxiv.org/abs/2610.25645
+
+img: negation-without-confusion.jpg
 
 keywords:
   - name: Image Generation
