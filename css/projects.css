@@ -4,7 +4,6 @@
 .project-tabbed .proposal-intro { margin:14px 0 24px; }
 .project-tabs { display:flex; gap:30px; border-bottom:1px solid var(--line); margin-bottom:30px; }
 .project-tabs [role="tab"] { appearance:none; background:transparent; border:0; border-bottom:2px solid transparent; border-radius:0; color:var(--muted); cursor:pointer; font:500 15px/1.4 Inter,Pretendard,sans-serif; margin:0 0 -1px; padding:13px 0; }
-.project-tabs [role="tab"] span { color:#8a97a8; font-size:11px; font-weight:400; margin-left:6px; }
 .project-tabs [role="tab"][aria-selected="true"] { color:var(--blue); border-bottom-color:var(--blue); }
 .project-tabs [role="tab"]:hover { color:var(--blue); }
 .project-tabs [role="tab"]:focus-visible { outline:2px solid #8cace1; outline-offset:4px; }
