@@ -1333,6 +1333,68 @@ permalink: aboutus.html
     grid-template-columns: 1fr;
   }
 }
+
+.projects-page-title.site-page-hero > .row { min-height:0!important; }
+/* Open research columns and a compact introduction, using the existing orbit art. */
+.projects-page > .row,.projects-page-title > .row { max-width:1240px; width:calc(100% - 48px); }
+.projects-page-title.site-page-hero { min-height:242px!important; padding:32px 0 36px!important; }
+.about-page-title { text-align:left!important; color:#152746; font-family:var(--site-display-font-family)!important; font-size:3.2rem; font-weight:700; letter-spacing:-.035em; line-height:1.1; margin:0 0 20px; position:relative; z-index:1; }
+.about-hero-layout { max-width:none; min-height:94px; margin:0; padding:0 300px 0 0; overflow:visible; }
+.about-hero-layout .about-intro { max-width:810px; }
+.about-lede { font-size:1.08rem; font-weight:400; line-height:1.8; color:#435574; text-wrap:pretty; }
+.about-hero-orbit { width:315px; height:235px; right:-8px; top:-94px; bottom:auto; opacity:.25; }
+.about-hero-orbit img { width:100%; height:100%; object-fit:contain; }
+.about-overview { margin:28px auto 38px; max-width:none; }
+.about-section-title { display:flex; align-items:center; gap:24px; font-size:1.7rem; font-weight:650; letter-spacing:-.015em; text-transform:none; margin-bottom:24px; }
+.about-section-title::after { flex:1; height:1px; margin:0; width:auto; border-radius:0; background:#d9e3f2; }
+.about-research-grid { gap:0; margin-bottom:0; }
+.about-research-card { background:transparent; border:0; border-radius:0; box-shadow:none; min-height:0; padding:0 22px 6px; }
+.about-research-card + .about-research-card { border-left:1px solid #e0e8f4; }
+.about-card-head { gap:13px; margin-bottom:17px; }
+.about-card-title { font-weight:650; letter-spacing:0; font-size:1.1rem; min-height:3.5em; }
+.about-card-title::after { width:18px; height:1px; left:calc(50% - 9px); background:#416bc2; }
+.about-card-copy { color:#43516c; font-size:.86rem; line-height:1.65; max-width:none; }
+.projects-heading-row { gap:22px; margin-bottom:18px; }
+.projects-heading-row::after { content:""; flex:1; height:1px; background:#d9e3f2; order:2; }
+.projects-heading-row .projects-section-heading { order:1; font-size:1.7rem; font-weight:650; }
+.projects-heading-row .projects-view-button { order:3; background:transparent; border:0; border-radius:0; padding:4px 0 4px 8px; box-shadow:none; }
+.projects-intro { display:block; text-align:left; white-space:normal!important; font-size:.92rem; line-height:1.6; margin:0 0 20px; color:#718097; }
+.projects-intro::before,.projects-intro::after { display:none; }
+.projects-board { gap:24px; }
+.projects-card-header { padding-top:14px; padding-bottom:12px; }
+.projects-card-title { font-weight:650; }
+@media only screen and (min-width:761px) and (max-width:1180px) {
+ .about-research-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+ .about-research-card { padding:0 13px 6px; }
+ .about-card-title { font-size:1rem; min-height:4.5em; }
+ .about-hero-layout { padding-right:220px; }
+ .about-hero-orbit { right:0; width:255px; }
+}
+@media only screen and (max-width:760px) {
+ .projects-page > .row,.projects-page-title > .row { width:calc(100% - 20px); }
+ .projects-page-title.site-page-hero { min-height:220px!important; padding:24px 0 28px!important; }
+ .about-page-title { font-size:2.45rem; margin-bottom:17px; }
+ .about-hero-layout { padding:0; min-height:98px; overflow:visible; }
+ .about-hero-layout .about-intro { max-width:none; }
+ .about-lede { font-size:.98rem; line-height:1.75; text-align:left; }
+ .about-hero-orbit { inset:auto -5px -24px auto; width:220px; height:190px; opacity:.13; }
+ .about-overview { margin:26px auto 30px; padding:0; }
+ .about-section-title { font-size:1.4rem; gap:18px; }
+ .about-research-grid { grid-template-columns:1fr; gap:0; }
+ .about-research-card { display:grid; grid-template-columns:125px minmax(0,1fr); align-items:start; gap:18px; padding:20px 0; text-align:left; }
+ .about-research-card + .about-research-card { border-left:0; border-top:1px solid #e4ebf5; }
+ .about-card-head { align-items:flex-start; gap:10px; margin:0; padding:0; }
+ .about-card-title { font-size:.98rem; line-height:1.35; min-height:0; padding:0; text-align:left; }
+ .about-card-title::after { display:none; }
+ .about-card-copy { font-size:.85rem; line-height:1.65; padding-top:5px; }
+ .projects-heading-row { gap:14px; }
+ .projects-heading-row .projects-section-heading { font-size:1.4rem; }
+ .projects-intro { font-size:.85rem; margin-bottom:18px; }
+}
+@media only screen and (max-width:360px) {
+ .about-research-card { grid-template-columns:110px minmax(0,1fr); gap:14px; }
+}
+
 </style>
 
 <script>
@@ -1355,12 +1417,11 @@ permalink: aboutus.html
   <section class="projects-page-title site-page-hero">
     <div class="row">
       <div class="large-12 columns">
-        {% include section-header.html title="ABOUT US" color="#1b2944" tagline=" " class="big" %}
+        <h1 class="about-page-title">About Us</h1>
         <div class="about-hero-layout">
           <div class="about-intro">
             <p class="about-lede">
-              SNU PI Lab investigates multimodal agentic AI and world foundation models.<br>
-              We study how agents can perceive, reason, and act reliably across digital and physical systems.
+              SNU PI Lab investigates multimodal agentic AI and world foundation models. We study how agents can perceive, reason, and act reliably across digital and physical systems.
             </p>
           </div>
           <figure class="about-hero-orbit" aria-label="PI Lab research orbit diagram">
@@ -1420,7 +1481,6 @@ permalink: aboutus.html
       </section>
 
       <section class="projects-work-section" data-projects-section>
-        <p class="projects-intro"><span class="projects-intro-text">Advancing research through government-funded projects and industry partnerships.</span></p>
         <div class="projects-heading-row">
           <h2 class="projects-section-heading">Projects</h2>
           <button class="projects-view-button" type="button" aria-expanded="false" data-projects-toggle>
@@ -1428,6 +1488,7 @@ permalink: aboutus.html
             <span class="close-label">Close</span>
           </button>
         </div>
+        <p class="projects-intro"><span class="projects-intro-text">Advancing research through government-funded projects and industry partnerships.</span></p>
         <div class="projects-board">
           <article class="projects-card">
             <div class="projects-card-header">
