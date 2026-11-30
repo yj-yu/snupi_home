@@ -123,3 +123,7 @@
  .project-tabs { gap:16px; }
  .project-tabs [role="tab"] { font-size:13px; white-space:nowrap; }
 }
+
+.side-project-game + .side-project-game { margin-top:28px; }
+.experimental-physharm .game-gallery a { background:#fff; }
+.experimental-physharm .game-gallery img { aspect-ratio:16/9; object-fit:contain; object-position:center; }
