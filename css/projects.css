@@ -127,3 +127,7 @@
 .side-project-game + .side-project-game { margin-top:28px; }
 .experimental-physharm .game-gallery a { background:#fff; }
 .experimental-physharm .game-gallery img { aspect-ratio:16/9; object-fit:contain; object-position:center; }
+
+/* Preserve the text and edges of the supplied English screenshots. */
+.experimental-etaverse .game-gallery a { background:#f8fafc; }
+.experimental-etaverse .game-gallery img { aspect-ratio:2/1; object-fit:contain; object-position:center; }
