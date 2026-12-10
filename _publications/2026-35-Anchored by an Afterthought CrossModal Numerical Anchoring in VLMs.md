@@ -11,8 +11,8 @@ author:
   - name: "Youngjae Yu"
 
 external:
-  - title: ACL Anthology
-    url: https://aclanthology.org/2026.findings-emnlp.1999/
+  - title: arXiv
+    url: https://www.linkedin.com/in/taehyeon-park-057363147/
 
 img: anchored-by-an-afterthought.png
 
