@@ -131,3 +131,6 @@
 /* Preserve the text and edges of the supplied English screenshots. */
 .experimental-etaverse .game-gallery a { background:#f8fafc; }
 .experimental-etaverse .game-gallery img { aspect-ratio:2/1; object-fit:contain; object-position:center; }
+
+.experimental-koop .game-gallery a { background:#fbfaf7; }
+.experimental-koop .game-gallery img { aspect-ratio:9/8; object-fit:contain; object-position:center; }
