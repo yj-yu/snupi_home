@@ -1,0 +1,49 @@
+name: Verify public KO-OP embed
+on:
+  push:
+    branches: [verify/rpg-public-embed]
+    paths: [.github/workflows/verify-rpg-public-embed.yml]
+permissions: {}
+jobs:
+  public-embed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.56.0
+      - run: python -m playwright install chromium --with-deps
+      - name: Play the actual public iframe
+        run: |
+          python - <<'PY'
+          import json, math
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b = p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+              pg = b.new_page(viewport={'width':1280,'height':720})
+              errors = []
+              pg.on('pageerror', lambda e: errors.append(str(e)))
+              r = pg.goto('https://pi.snu.ac.kr/koreaworld-rpg/',wait_until='domcontentloaded',timeout=60000)
+              assert r and r.ok, f'lab route: {r.status if r else None}'
+              el = pg.locator('iframe')
+              assert el.get_attribute('src') == 'https://yj-yu.github.io/koreaworld-rpg/'
+              frame = el.element_handle().content_frame()
+              assert frame is not None
+              frame.wait_for_url('https://yj-yu.github.io/koreaworld-rpg/',timeout=60000)
+              frame.wait_for_function("() => window.__game && document.getElementById('start')?.style.display === 'block'",timeout=150000)
+              assert frame.evaluate("window.__game.renderer.getContext() instanceof WebGL2RenderingContext")
+              before = frame.evaluate("window.__game.renderer.info.render.frame")
+              frame.click('#start',timeout=30000)
+              frame.wait_for_function("() => window.__game.worldFrames > 0",timeout=60000)
+              pg.wait_for_timeout(6000)
+              pg.keyboard.down('KeyW')
+              pg.wait_for_timeout(1500)
+              pg.keyboard.up('KeyW')
+              assert frame.evaluate("window.__game.renderer.info.render.frame") > before
+              state = frame.evaluate("() => {const g=window.__game,p=g.st.pos,c=g.camera.position;return [p.x,p.y,p.z,c.x,c.y,c.z]}")
+              assert all(math.isfinite(v) for v in state)
+              assert not errors, errors
+              print(json.dumps({'public_url':pg.url,'game_url':frame.url,'worldFrames':frame.evaluate('window.__game.worldFrames'),'finite_coordinates':state,'page_errors':errors}))
+              b.close()
+          PY
