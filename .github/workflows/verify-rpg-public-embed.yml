@@ -6,8 +6,8 @@ on:
 permissions: {}
 jobs:
   public-embed:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
       - uses: actions/setup-python@v5
         with:
@@ -23,6 +23,7 @@ jobs:
               b = p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
               pg = b.new_page(viewport={'width':1280,'height':720})
               errors = []
+              pg.on('console', lambda m: errors.append('console.error: '+m.text) if m.type == 'error' else None)
               pg.on('pageerror', lambda e: errors.append(str(e)))
               r = pg.goto('https://pi.snu.ac.kr/koreaworld-rpg/',wait_until='domcontentloaded',timeout=60000)
               assert r and r.ok, f'lab route: {r.status if r else None}'
