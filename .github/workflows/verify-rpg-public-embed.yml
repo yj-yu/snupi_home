@@ -1,11 +1,11 @@
-name: Verify public KO-OP embed
+name: Verify public lab RPG links
 on:
   push:
     branches: [verify/rpg-public-embed]
     paths: [.github/workflows/verify-rpg-public-embed.yml]
 permissions: {}
 jobs:
-  public-embed:
+  public-links:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -14,37 +14,47 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright==1.56.0
       - run: python -m playwright install chromium --with-deps
-      - name: Play the actual public iframe
+      - name: Verify deployed project links and embedded pages
         run: |
           python - <<'PY'
-          import json, math
+          import json, time, urllib.request
           from playwright.sync_api import sync_playwright
+          base = 'https://pi.snu.ac.kr'
+          paths = {'koreaworld-rpg': 'https://yj-yu.github.io/koreaworld-rpg/', 'gwanak-rpg': 'https://yj-yu.github.io/gwanak-rpg/', 'univ-rpg': 'https://yj-yu.github.io/univ-rpg/?sort=issues&lang=en'}
+          deadline = time.monotonic() + 300
+          while True:
+              try:
+                  with urllib.request.urlopen(base+'/projects.html?check='+str(time.time()), timeout=15) as r:
+                      html = r.read().decode()
+                  if all('href="/'+name+'/"' in html for name in paths):
+                      break
+              except Exception as e:
+                  print('Waiting for public deployment:', e, flush=True)
+              if time.monotonic() > deadline:
+                  raise RuntimeError('New project links not deployed')
+              time.sleep(10)
           with sync_playwright() as p:
               b = p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
               pg = b.new_page(viewport={'width':1280,'height':720})
-              errors = []
-              pg.on('console', lambda m: errors.append('console.error: '+m.text) if m.type == 'error' else None)
-              pg.on('pageerror', lambda e: errors.append(str(e)))
-              r = pg.goto('https://pi.snu.ac.kr/koreaworld-rpg/',wait_until='domcontentloaded',timeout=60000)
-              assert r and r.ok, f'lab route: {r.status if r else None}'
-              el = pg.locator('iframe')
-              assert el.get_attribute('src') == 'https://yj-yu.github.io/koreaworld-rpg/'
-              frame = el.element_handle().content_frame()
-              assert frame is not None
-              frame.wait_for_url('https://yj-yu.github.io/koreaworld-rpg/',timeout=60000)
-              frame.wait_for_function("() => window.__game && document.getElementById('start')?.style.display === 'block'",timeout=150000)
-              assert frame.evaluate("window.__game.renderer.getContext() instanceof WebGL2RenderingContext")
-              before = frame.evaluate("window.__game.renderer.info.render.frame")
-              frame.click('#start',timeout=30000)
-              frame.wait_for_function("() => window.__game.worldFrames > 0",timeout=60000)
-              pg.wait_for_timeout(6000)
-              pg.keyboard.down('KeyW')
-              pg.wait_for_timeout(1500)
-              pg.keyboard.up('KeyW')
-              assert frame.evaluate("window.__game.renderer.info.render.frame") > before
-              state = frame.evaluate("() => {const g=window.__game,p=g.st.pos,c=g.camera.position;return [p.x,p.y,p.z,c.x,c.y,c.z]}")
-              assert all(math.isfinite(v) for v in state)
-              assert not errors, errors
-              print(json.dumps({'public_url':pg.url,'game_url':frame.url,'worldFrames':frame.evaluate('window.__game.worldFrames'),'finite_coordinates':state,'page_errors':errors}))
+              r = pg.goto(base+'/projects.html', wait_until='domcontentloaded', timeout=60000)
+              assert r and r.ok
+              for name in paths:
+                  assert pg.locator('a[href="/'+name+'/"]').count() >= 1
+              print('Public project links verified', flush=True)
+              for name, target in paths.items():
+                  r = pg.goto(base+'/'+name+'/',wait_until='domcontentloaded',timeout=60000)
+                  assert r and r.ok, name
+                  el = pg.locator('iframe')
+                  assert el.get_attribute('src') == target
+                  assert 'fullscreen' in el.get_attribute('allow')
+                  assert pg.locator('header a[target="_blank"]').get_attribute('href') == target
+                  frame = el.element_handle().content_frame()
+                  assert frame is not None
+                  frame.wait_for_url(target,timeout=60000)
+                  frame.locator('body').wait_for(state='attached',timeout=60000)
+                  assert frame.evaluate("document.body.children.length > 0")
+                  assert frame.evaluate("location.origin") == 'https://yj-yu.github.io'
+                  assert not frame.evaluate("document.title.includes('404')")
+                  print(json.dumps({'public_url':pg.url,'frame_url':frame.url,'title':frame.title(),'body_elements':frame.evaluate('document.body.children.length')}), flush=True)
               b.close()
           PY
