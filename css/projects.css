@@ -132,5 +132,11 @@
 .experimental-etaverse .game-gallery a { background:#f8fafc; }
 .experimental-etaverse .game-gallery img { aspect-ratio:2/1; object-fit:contain; object-position:center; }
 
-.experimental-koop .game-gallery a { background:#fbfaf7; }
-.experimental-koop .game-gallery img { aspect-ratio:9/8; object-fit:contain; object-position:center; }
+/* KO-OP: one film across the top, three stills below it. */
+.experimental-koop .game-gallery { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.experimental-koop .game-film { grid-column:1/-1; }
+.experimental-koop .game-film video { aspect-ratio:16/9; background:#202d36; border-radius:4px; display:block; height:auto; width:100%; }
+.experimental-koop .game-gallery img { aspect-ratio:16/9; object-position:center; }
+@media(max-width:600px) {
+ .experimental-koop .game-gallery { grid-template-columns:1fr; }
+}
