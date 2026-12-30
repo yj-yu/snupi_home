@@ -64,6 +64,25 @@ topics:
       - "v1: Learning to Point Visual Tokens for Multimodal Mathematical Grounded Reasoning"
       - "Anchored by an Afterthought"
       - "What MLLMs Learn about When they Learn about Multimodal Reasoning"
+  - id: grounding
+    label: Visual grounding
+    keywords: ["Visual Grounding"]
+    papers:
+      - "v1: Learning to Point Visual Tokens for Multimodal Mathematical Grounded Reasoning"
+      - "Don't Look Only Once"
+      - "Selective Vision is the Challenge for Visual Reasoning"
+      - "Explain with Visual Keypoints Like a Real Mentor! A Benchmark for Multimodal Solution Explanation"
+  - id: geometry
+    label: Geometry
+    keywords: ["Geometry"]
+    papers:
+      - "Explain with Visual Keypoints Like a Real Mentor! A Benchmark for Multimodal Solution Explanation"
+      - "What MLLMs Learn about When they Learn about Multimodal Reasoning"
+  - id: metric-distance
+    label: Metric distance
+    keywords: ["Metric Distance"]
+    papers:
+      - "Teaching Metric Distance to Autoregressive Multimodal Foundational Models"
   - id: commonsense
     label: Commonsense
     broad: true
