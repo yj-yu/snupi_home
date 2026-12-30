@@ -1,0 +1,20 @@
+{%- comment -%} Small research map on Home. Same data and code as research-map.html; a click opens the full map on About Us. {%- endcomment -%}
+<style>
+.home-map { color:#152746; display:block; font-family:var(--site-font-family); margin:26px auto 0; max-width:78rem; padding:0 12px; position:relative; text-align:center; text-decoration:none; z-index:1; }
+.home-map[hidden] { display:none; }
+.home-map .rmap-stage { height:196px; }
+.home-map .rmap-canvas { cursor:pointer; display:block; height:100%; width:100%; }
+.home-map-go { color:#1a5fd6; display:inline-block; font-size:.84rem; font-weight:600; margin-top:2px; }
+.home-map:hover .home-map-go { text-decoration:underline; text-underline-offset:3px; }
+.home-map:focus-visible { outline:2px solid #1a5fd6; outline-offset:4px; }
+@media only screen and (min-width:1360px) {
+  /* The garland uses the free ground between the sleigh and the gingerbread robot. */
+  html:not(.christmas-off) .home-map { margin-bottom:-112px; max-width:min(78rem, calc(100vw - 480px)); }
+}
+@media only screen and (max-width:663px) { .home-map { margin-top:20px; } .home-map .rmap-stage { height:348px; } }
+</style>
+<a class="home-map" href="{{ "/aboutus.html" | prepend: site.baseurl }}#research-map" data-research-map data-mini data-base="{{ site.baseurl }}" data-scenes="{{ "/javascripts/research-map-3d.js" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}" data-src="{{ "/research-map.json" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}">
+  <div class="rmap-stage"><canvas class="rmap-canvas" aria-hidden="true"></canvas></div>
+  <span class="home-map-go">Explore the research map</span>
+</a>
+<script src="{{ "/javascripts/research-map.js" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}" defer></script>
