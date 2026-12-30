@@ -365,6 +365,29 @@
     });
   }
 
+  // The words of a cluster are a constellation too: each has a star at the end that faces
+  // the scene, and the shortest lines join them, keeping clear of the scene and the words.
+  function wordStars(a) {
+    var list = a.topics.filter(function (t) { return t.box; }), inside = list.slice(0, 1), rest = list.slice(1);
+    list.forEach(function (t) { t.ox = t.side * (t.box.w - t.dot) / 2 + t.side * (t.dot - 3); });
+    a.lines = [];
+    function cost(p, q) {
+      var x1 = p.x + p.ox, y1 = p.y, x2 = q.x + q.ox, y2 = q.y, c = Math.hypot(x2 - x1, y2 - y1), over = 0;
+      for (var k = 1; k < 16; k++) {
+        var x = x1 + (x2 - x1) * k / 16, y = y1 + (y2 - y1) * k / 16;
+        if (Math.hypot(x - a.x, y - a.y) < a.R * 0.95) over += 14;
+        if (topics.some(function (t) { return t.box && Math.abs(x - t.x) < (t.box.w - t.dot) / 2 && Math.abs(y - t.y) < t.box.h / 2; })) over += 30;
+      }
+      return c + over - Math.min(30, kinWords(p, q) * 10);
+    }
+    while (rest.length) {
+      var best = 1e9, from, to;
+      inside.forEach(function (p) { rest.forEach(function (q) { var c = cost(p, q); if (c < best) { best = c; from = p; to = q; } }); });
+      a.lines.push([from, to]); inside.push(to); rest.splice(rest.indexOf(to), 1);
+    }
+  }
+  function kinWords(p, q) { return p.papers.filter(function (x) { return q.papers.indexOf(x) >= 0; }).length; }
+
   function layout() {
     var s = mini ? garland() : spots(), tries = 0, left = mini ? 0 : 1, taken;
     if (!mini) unit = tall ? Math.max(0.9, W / 390) * 1.12 : Math.min(1.3, 1.16 * Math.sqrt(W * H / (1240 * 740)));
@@ -378,14 +401,14 @@
       });
       // Words take the free place closest to their cluster, the biggest words first.
       topics.slice().sort(function (p, q) { return q.n - p.n; }).forEach(function (t) {
-        var px = sizeFor(t.n), at = seatWord(t, px); if (at) { t.x = at.x; t.y = at.y; taken.push(at); } else left++;
+        var px = sizeFor(t.n), at = seatWord(t, px); if (at) { t.side = at.x < t.area.x ? 1 : -1; t.x = at.x - t.side * at.dot / 2; t.y = at.y; t.dot = at.dot; t.box = at; taken.push(at); } else left++;
       });
       if (left) unit *= 0.96;
       tries++;
     }
     function seatWord(t, px) {
       setFont(px, weightFor(t.n));
-      var w = ctx.measureText(t.label).width, h = px * 1.1, a = t.area, best = null, gap = tall ? 5 : 9, edge = tall ? 8 : 18;
+      var dot = 7 + px * 0.3, w = ctx.measureText(t.label).width + dot, h = px * 1.1, a = t.area, best = null, gap = tall ? 5 : 9, edge = tall ? 8 : 18;
       for (var k = 0; k < 64; k++) {
         var g = k / 64 * Math.PI * 2, cx = Math.cos(g), cy = Math.sin(g);
         for (var step = 0; step < 16; step++) {
@@ -395,13 +418,14 @@
           // Words nearer to another cluster than to their own would mislead.
           var own = Math.hypot(x - a.x, y - a.y), stray = areas.some(function (o) { return o !== a && Math.hypot(x - o.x, y - o.y) < own * 1.12; });
           var cost = d + Math.abs(cx) * 10 + (stray ? 90 : 0) - Math.abs(cy) * (tall ? 4 : 0);
-          if (!best || cost < best.cost) best = { cost: cost, x: x, y: y, w: w, h: h };
+          if (!best || cost < best.cost) best = { cost: cost, x: x, y: y, w: w, h: h, dot: dot };
           break;
         }
       }
       return best;
     }
 
+    if (!mini) areas.forEach(wordStars);
     // Each cluster is a ball of stars: linked papers pull together, all keep a distance.
     areas.forEach(function (a) {
       var n = a.papers.length;
@@ -749,7 +773,7 @@
     contours.forEach(function (c) {
       var on = cam.g * (sel ? 0.8 : 0.35 + 0.65 * c.area.a);
       ctx.strokeStyle = c.color; ctx.lineWidth = 0.9 / cam.k;
-      c.paths.forEach(function (p, i) { ctx.globalAlpha = (0.15 + i * 0.03) * on * (mini ? 0.5 : 1); ctx.stroke(p); });
+      c.paths.forEach(function (p, i) { ctx.globalAlpha = (0.15 + i * 0.03) * on * (mini ? 0.5 : 0.62); ctx.stroke(p); });
     });
     ctx.restore();
     // The land fades out before the edge, so the map has no frame.
@@ -790,6 +814,8 @@
       p.topics.forEach(function (t) { ctx.strokeStyle = t.color; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.5 * p.a * p.c; if (ctx.globalAlpha > 0.01) curve(p, t, 0.1); });
     });
 
+    if (!mini) wordLines();
+
     // Stars behind a scene, the scene, then the stars in front of it.
     var behind = [], front = [];
     papers.forEach(function (p) { if (p.a > 0.01 && p.c < 0.98) (p.vz < 0 && !p.b ? behind : front).push(p); });
@@ -809,6 +835,8 @@
       if (t === hover && !t.tb) { var w = ctx.measureText(t.label).width; ctx.fillRect(t.sx - w / 2, t.sy + px * 0.6, w, Math.max(1.5, px * 0.07)); }
     });
 
+    if (!mini) topics.forEach(function (t, i) { wordStar(t, now, i); });
+
     var cards = papers.concat(projects).filter(function (n) { return n !== hover && n.c > 0.02 && n.a > 0.01; }).sort(function (a, b) { return (a.orb ? a.vz : 0) - (b.orb ? b.vz : 0); });
     cards.forEach(function (n) { if (n.orb && n.vz < 0) card(n, now); });
     if (sel && sel.kind === 'area') models(now);
@@ -827,6 +855,31 @@
       ctx.globalAlpha = on; ctx.fillStyle = INK; ctx.fillText(a.label, a.sx, a.sy);
     });
     ctx.globalAlpha = 1;
+  }
+
+  function starAt(t) {
+    var z = Math.pow(cam.k, 0.8); // words grow a little slower than the map
+    return [t.sx + t.ox * z, t.sy];
+  }
+  function shown(t) { return t.box ? t.a * ease(Math.max(0, Math.min(1, t.out * 2 - 1))) * Math.max(0, 1 - t.b * 3) : 0; }
+  function wordLines() {
+    areas.forEach(function (a) {
+      ctx.strokeStyle = a.color; ctx.lineWidth = tall ? 0.9 : 1.15;
+      (a.lines || []).forEach(function (l) {
+        var on = Math.min(shown(l[0]), shown(l[1])); if (on < 0.01) return;
+        var p = starAt(l[0]), q = starAt(l[1]), d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, gap = Math.min(d / 3, 5), x = (q[0] - p[0]) / d, y = (q[1] - p[1]) / d;
+        // Lines grow from star to star and stop just short of them.
+        ctx.globalAlpha = 0.55 * on;
+        ctx.beginPath(); ctx.moveTo(p[0] + x * gap, p[1] + y * gap); ctx.lineTo(p[0] + x * (gap + (d - gap * 2) * on), p[1] + y * (gap + (d - gap * 2) * on)); ctx.stroke();
+      });
+    });
+  }
+  function wordStar(t, now, i) {
+    var on = shown(t); if (on < 0.01) return;
+    var p = starAt(t), r = (tall ? 1.5 : 1.9) + Math.min(1.7, t.n * 0.14), pulse = calm ? 1 : 1 + 0.22 * Math.sin(now / 900 + i * 2.4);
+    if (t === hover) pulse = 1.6;
+    stamp(t.area.glow, p[0], p[1], r * 4.4 * pulse, on * 0.9);
+    ctx.globalAlpha = on; ctx.fillStyle = t.color; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill();
   }
 
   /* ---------- 3D scenes ---------- */

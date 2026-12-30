@@ -52,7 +52,7 @@ topics:
       - "MAVL"
       - "Do Language Models Associate Sound with Meaning? A Multimodal Study of Sound Symbolism"
   - id: visual-reasoning
-    label: Visual reasoning
+    label: Spatial reasoning
     keywords: ["Visual Reasoning", "Visual Grounding", "Multimodal Reasoning"]
     papers:
       - "TGIF-QA"
