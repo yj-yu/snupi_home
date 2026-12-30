@@ -1,7 +1,7 @@
 ---
 layout: people-detail
 section-type: people
-fullname: "Park Jongmin"
+fullname: "Jongmin Park"
 img-filename: park_jongmin.jpg
 emoji: "⚽"
 position: "Postdoctoral Researcher"

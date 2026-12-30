@@ -308,7 +308,7 @@ count_year_min: 2023
             {% assign gallery_category = 'retreats' %}
           {% elsif gallery_text contains 'seminar' or gallery_text contains 'robot' or gallery_text contains 'teleoperation' or gallery_text contains 'ar team' or gallery_text contains 'humanoids' %}
             {% assign gallery_category = 'research' %}
-          {% elsif gallery_text contains 'teacher' or gallery_text contains 'birthday' or gallery_text contains 'b-day' or gallery_text contains 'snow' or gallery_text contains 'moving' or gallery_text contains 'conference' or gallery_text contains 'colm' or gallery_text contains 'iccv' or gallery_text contains 'emnlp' or gallery_text contains 'neurips' %}
+          {% elsif gallery_text contains 'christmas party' or gallery_text contains 'christmas-party' or gallery_text contains 'teacher' or gallery_text contains 'birthday' or gallery_text contains 'b-day' or gallery_text contains 'snow' or gallery_text contains 'moving' or gallery_text contains 'conference' or gallery_text contains 'colm' or gallery_text contains 'iccv' or gallery_text contains 'emnlp' or gallery_text contains 'neurips' %}
             {% assign gallery_category = 'events' %}
           {% endif %}
           <article class="gallery-card" data-gallery-card data-gallery-category="{{ gallery_category }}">
