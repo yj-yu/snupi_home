@@ -65,7 +65,6 @@
 .rmap .rmap-list-body .rmap-cluster { font-size:.94rem; font-weight:700; margin-bottom:4px; }
 .rmap .rmap-list-body button { display:block; font-size:.84rem; padding:4px 0; }
 .rmap .rmap-list-body button:hover { color:var(--blue); }
-.rmap-list-body small { color:var(--muted); font-size:.78rem; margin-left:6px; }
 
 @media (max-width:1000px) {
   .rmap-stage { height:640px; }
@@ -86,4 +85,3 @@
 }
 @media (prefers-reduced-motion:reduce) { .rmap-panel.is-in { animation:none; } }
 
-.rmap .rmap-panel .rmap-scene { font-size:.84rem; }
