@@ -1,11 +1,11 @@
 <link rel="stylesheet" href="{{ "/css/research-map.css" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}">
-<section class="rmap" id="research-map" aria-labelledby="rmap-title" data-research-map data-base="{{ site.baseurl }}" data-src="{{ "/research-map.json" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}">
+<section class="rmap" id="research-map" aria-labelledby="rmap-title" data-research-map data-base="{{ site.baseurl }}" data-scenes="{{ "/javascripts/research-map-3d.js" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}" data-src="{{ "/research-map.json" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}">
   <h2 class="about-section-title" id="rmap-title">Research Map</h2>
-  <p class="rmap-intro">Every word is a topic we work on, sized by how many papers we have written about it. Every dot is a paper. Pick one to see the work behind it.</p>
+  <p class="rmap-intro">Every star is one of our papers. Papers that share topics pull together, and the clusters they form are where our research is dense. Drag to turn them, open a cluster to look inside, or pick a word to gather its papers.</p>
   <div class="rmap-bar">
     <div class="rmap-lens" role="group" aria-label="Show on the map">
       <button type="button" data-lens="all" aria-pressed="true">All papers</button>
-      <button type="button" data-lens="awards" aria-pressed="false">Awards and orals</button>
+      <button type="button" data-lens="selected" aria-pressed="false">Selected papers</button>
       <button type="button" data-lens="projects" aria-pressed="false">Projects</button>
     </div>
     <input class="rmap-search" type="search" placeholder="Search topics and papers" aria-label="Search topics and papers" autocomplete="off">
@@ -24,10 +24,6 @@
     </div>
     <aside class="rmap-panel" aria-label="Selected research" tabindex="-1" hidden></aside>
   </div>
-  <div class="rmap-time" hidden>
-    <button type="button" class="rmap-play">Play the years</button>
-    <div class="rmap-years" role="group" aria-label="Show papers up to a year"></div>
-  </div>
-  <details class="rmap-list"><summary>All topics as a list</summary><div class="rmap-list-body"></div></details>
+  <details class="rmap-list"><summary>All clusters and topics as a list</summary><div class="rmap-list-body"></div></details>
 </section>
 <script src="{{ "/javascripts/research-map.js" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}" defer></script>

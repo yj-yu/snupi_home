@@ -368,6 +368,10 @@
 The map on the About Us page is built from `_publications` and `_data/research_map.yml`.
 
 - A new paper joins the map by itself when one of its `keywords` matches a topic in `_data/research_map.yml`. To put it under another topic, add the start of its title to that topic's `papers` list.
+- Nobody lists the clusters. The page groups papers that share topics (`cluster()` in `javascripts/research-map.js`), so the groups change as papers are added. Topics marked `broad` count for little.
+- `starting` holds directions the lab is only starting, shown as a small cluster with its experimental projects.
+- `selected` adds highly cited and recent papers to the Selected papers view. Awards, orals and spotlights join it by themselves.
+- `scenes` ties each 3D scene in `javascripts/research-map-3d.js` to topics. The scenes are our own models. They use `javascripts/vendor/three.subset.min.js`, a bundle of the three.js classes that file names (`T.`): export them from `three`, plus `RoomEnvironment` from `three/addons/environments/RoomEnvironment.js`, and run `esbuild --bundle --minify --format=esm`.
 - Awards come from the `conference` field: `(Oral)`, `(Spotlight)`, `(Outstanding)` or `(Best paper)`.
 - Grants and industry projects are listed under `projects` in the same file, which also fills the Projects section of the page.
 - Run `python3 scripts/make_map_thumbs.py` after adding a paper figure. Without it the map loads the full size figure.

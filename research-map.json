@@ -5,9 +5,11 @@ sitemap: false
 ---
 {%- assign thumbs = site.static_files | where_exp: "f", "f.path contains '/images/papers/map/'" | map: "name" -%}
 {
-"areas": {{ site.data.research_map.areas | jsonify }},
 "topics": {{ site.data.research_map.topics | jsonify }},
 "projects": {{ site.data.research_map.projects | jsonify }},
+"selected": {{ site.data.research_map.selected | jsonify }},
+"scenes": {{ site.data.research_map.scenes | jsonify }},
+"starting": {{ site.data.research_map.starting | jsonify }},
 "papers": [
 {%- for p in site.publications -%}
 {%- assign stem = p.img | split: "." | first | append: ".webp" -%}
