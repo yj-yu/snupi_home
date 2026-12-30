@@ -52,6 +52,7 @@
 .project-proposals .game-play { background:#fff; border:1px solid #cfdff2; border-radius:999px; color:var(--blue); display:inline-flex; align-items:center; gap:14px; padding:10px 17px; font-size:14px; font-weight:550; line-height:1.2; white-space:nowrap; }
 .project-proposals .game-play:hover { background:#f5f8fd; border-color:#a5bfe3; }
 .project-proposals .game-play:focus-visible { outline:2px solid #8cace1; outline-offset:3px; }
+.game-links { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; }
 .game-notes { display:grid; grid-template-columns:1fr 1fr; gap:28px; border-top:1px solid var(--line); padding-top:17px; margin-top:21px; }
 .project-proposals .game-notes p { font-size:14px; line-height:1.7; margin:0; }
 .game-notes strong { display:block; font-size:14px; color:var(--ink); font-weight:550; margin-bottom:5px; }
@@ -115,6 +116,7 @@
 
 @media(max-width:400px) {
  .game-heading { flex-direction:column; gap:15px; }
+ .game-links { justify-content:flex-start; }
  .game-heading > div { min-width:0; width:100%; }
  .game-heading h3 { white-space:nowrap; }
 }
