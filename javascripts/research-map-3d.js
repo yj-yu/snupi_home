@@ -219,28 +219,50 @@ const scenes = {
     };
   },
 
-  // A globe covered in letters of many scripts, with messages passing between them.
-  language(k) {
-    const glyphs = 'A가あ文عकЖΩ한ñทאßमбلの語λ글éש字ш', S = 6, R = 0.72;
-    const sheet = picture(S * 96, S * 96, g => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = '700 66px Inter, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'; [...glyphs].forEach((c, i) => g.fillText(c, i % S * 96 + 48, Math.floor(i / S) * 96 + 52)); });
-    k.add(new T.SphereGeometry(R * 0.93, 64, 40), k.paint('#1b2c5c', { roughness: 0.3, metalness: 0.15 })).castShadow = false;
-    const ball = k.group(), n = [...glyphs].length, COUNT = 150, pos = [], uv = [], col = [], ix = [], white = new T.Color('#fff'), dir = [];
-    for (let i = 0; i < COUNT; i++) {
-      const y = 1 - 2 * (i + 0.5) / COUNT, r = Math.sqrt(1 - y * y), a = i * 2.39996, d = v3(Math.cos(a) * r, y, Math.sin(a) * r); dir.push(d);
-      const e = v3(0, 1, 0).cross(d).normalize(), u = d.clone().cross(e), s = 0.075 + 0.028 * ((i * 7) % 5) / 4, q = (i * 5) % n, cx = q % S / S, cy = 1 - (Math.floor(q / S) + 1) / S, c = k.hue.clone().lerp(white, ((i * 3) % 4) / 4);
-      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([x, z]) => { const w = d.clone().multiplyScalar(R).addScaledVector(e, x * s).addScaledVector(u, z * s); pos.push(w.x, w.y, w.z); uv.push(cx + (x + 1) / 2 / S, cy + (z + 1) / 2 / S); col.push(c.r, c.g, c.b); });
-      ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
-    }
-    const g = new T.BufferGeometry(); g.setIndex(ix); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
-    const words = new T.Mesh(g, new T.MeshBasicMaterial({ map: sheet, alphaTest: 0.35, vertexColors: true, toneMapped: false })); ball.add(words);
-    const arcs = [[8, 61], [30, 97], [52, 118], [75, 22], [104, 43], [66, 131], [14, 88]].map(([a, b], i) => {
-      const p = dir[a], q = dir[b], far = p.distanceTo(q), curve = new T.CubicBezierCurve3(p.clone().multiplyScalar(R), p.clone().multiplyScalar(R + 0.12 + far * 0.24), q.clone().multiplyScalar(R + 0.12 + far * 0.24), q.clone().multiplyScalar(R));
-      const line = k.add(new T.TubeGeometry(curve, 48, 0.0065, 8), k.light(k.hue, 0.9), 0, 0, 0, ball), dot = k.add(new T.SphereGeometry(0.026, 16, 12), k.light(k.hue, 1.5), 0, 0, 0, ball); line.castShadow = dot.castShadow = false;
-      return { curve, dot, i };
-    });
-    const ring = k.add(new T.TorusGeometry(0.93, 0.008, 8, 120), k.glow); ring.rotation.set(1.25, 0.28, 0); ring.castShadow = false;
-    const moon = k.group(0, 0, 0, ring), pebble = k.add(new T.SphereGeometry(0.045, 20, 16), k.shell, 0.93, 0, 0, moon); pebble.castShadow = false;
-    return t => { ball.rotation.set(0.18, t * 0.3, 0); arcs.forEach(a => a.dot.position.copy(a.curve.getPoint((t * 0.24 + a.i * 0.37) % 1))); moon.rotation.z = t * 0.5; };
+  // Common sense: a ball rolls towards a cup at the edge of a table. Someone sees the fall
+  // before it happens (the pale cups) and slides a cushion to where the cup will land.
+  foresee(k) {
+    k.plinth();
+    const top = FLOOR + 0.62, wood = k.paint('#f3d9b1', { roughness: 0.55 });
+    k.add(box(0.98, 0.055, 0.5, 0.025), wood, -0.34, top - 0.028, 0.14);
+    [[-0.76, -0.04], [-0.76, 0.32], [0.08, -0.04], [0.08, 0.32]].forEach(([x, z]) => k.add(new T.CylinderGeometry(0.024, 0.018, 0.565, 16), k.shell, x, FLOOR + 0.282, z));
+    const line = [[0, -0.1], [0.075, -0.1], [0.09, -0.085], [0.105, 0.1], [0.092, 0.1], [0.078, -0.075], [0, -0.078]].map(([x, y]) => new T.Vector2(x, y)), cupGeo = new T.LatheGeometry(line, 36), handGeo = new T.TorusGeometry(0.05, 0.014, 12, 28, Math.PI);
+    const cup = (mat, band) => {
+      const g = k.group(), m = [k.add(cupGeo, mat, 0, 0, 0, g), k.add(handGeo, mat, 0.095, 0, 0, g)]; m[1].rotation.z = -Math.PI / 2;
+      if (band) k.add(new T.CylinderGeometry(0.1015, 0.0965, 0.05, 36, 1, true), band, 0, 0.02, 0, g);
+      return { g, m };
+    };
+    const real = cup(k.paint('#ffffff', { side: T.DoubleSide, roughness: 0.25 }), k.tint);
+    const ghosts = [0.3, 0.55, 0.78, 1].map(s => { const mat = new T.MeshStandardMaterial({ color: '#4c8dff', transparent: true, opacity: 0, depthWrite: false, roughness: 0.4 }), c = cup(mat); c.m.forEach(m => { m.receiveShadow = false; }); return { s, mat, g: c.g }; });
+    const ball = k.add(new T.SphereGeometry(0.095, 36, 24), k.paint('#ff7f6b', { roughness: 0.25 })), belt = k.add(new T.TorusGeometry(0.095, 0.009, 8, 48), k.shell, 0, 0, 0, ball); belt.rotation.y = 0.4;
+    const pad = k.group(0, FLOOR, 0.14), soft = k.add(new T.SphereGeometry(0.24, 40, 20), k.soft, 0, 0.07, 0, pad); soft.scale.set(1, 0.34, 0.88);
+    // The one who thinks ahead stands behind the place where the cup will land.
+    const who = k.group(0.5, FLOOR, -0.42), lathe = [[0, 0], [0.2, 0], [0.21, 0.03], [0.2, 0.14], [0.155, 0.33], [0.1, 0.45], [0, 0.48]].map(([x, y]) => new T.Vector2(x, y));
+    k.add(new T.LatheGeometry(new T.SplineCurve(lathe).getPoints(36), 44), k.tint, 0, 0, 0, who);
+    const head = k.group(0, 0.63, 0, who); k.add(new T.SphereGeometry(0.18, 40, 28), k.tint, 0, 0, 0, head);
+    const eyes = [-1, 1].map(q => k.add(new T.SphereGeometry(0.025, 16, 12), k.dark, q * 0.065, 0.02, 0.166, head));
+    const arms = [-1, 1].map(q => { const a = k.group(q * 0.14, 0.36, 0.03, who); k.add(capsule(0.034, 0.16), k.tint, 0, -0.1, 0, a); return a; });
+    const thought = k.group(0.5, FLOOR + 1.02, -0.4), bulb = k.light('#ffc93c', 1.5);
+    k.add(new T.CapsuleGeometry(0.03, 0.1, 8, 16), bulb, 0, 0.07, 0, thought); k.add(new T.SphereGeometry(0.032, 16, 12), bulb, 0, -0.06, 0, thought);
+    const from = v3(0.05, top + 0.1, 0.14), end = v3(0.5, FLOOR + 0.235, 0.14);
+    const fall = (g, s) => { g.position.set(from.x + (end.x - from.x) * s, from.y + (end.y - from.y) * s * s, from.z); g.rotation.z = -TAU * s; };
+    ghosts.forEach(q => fall(q.g, q.s));
+    return t => {
+      const u = t % 9.5, out = smooth(8.1, 8.7, u), here = smooth(0, 0.5, u) * (1 - out);
+      const s = clamp((u - 4.3) / 0.75), hop = u > 5.05 ? Math.abs(Math.sin((u - 5.05) * 7)) * 0.09 * Math.exp(-(u - 5.05) * 3.2) : 0;
+      fall(real.g, s); real.g.position.y += hop; real.g.scale.setScalar(Math.max(0.001, here));
+      const run = clamp((u - 0.7) / 3.6), x = -0.74 + 0.6 * run * (0.55 + 0.45 * run) + 0.05 * smooth(4.3, 4.8, u);
+      ball.position.set(x, top + 0.095, 0.14); ball.rotation.z = -(x + 0.74) / 0.095; ball.scale.setScalar(Math.max(0.001, here));
+      ghosts.forEach((q, i) => { const on = smooth(1.3 + i * 0.28, 1.65 + i * 0.28, u) * (1 - smooth(4.15 + i * 0.16, 4.5 + i * 0.16, u)); q.mat.opacity = 0.42 * on; q.g.visible = on > 0.01; q.g.scale.setScalar(0.85 + 0.15 * on); });
+      const slide = smooth(2.9, 3.8, u) * (1 - smooth(8.3, 9.2, u)), press = u > 5.05 ? 0.35 * Math.exp(-(u - 5.05) * 4) * Math.cos((u - 5.05) * 13) : 0;
+      pad.position.set(0.5, FLOOR, -0.12 + 0.26 * slide); soft.scale.y = 0.34 * (1 - press); pad.scale.setScalar(0.55 + 0.45 * slide);
+      const glad = smooth(5.2, 5.5, u) - smooth(7.4, 7.9, u), idea = smooth(1.5, 1.8, u) - smooth(4, 4.3, u);
+      who.position.y = FLOOR + Math.abs(Math.sin(t * 7)) * 0.05 * glad;
+      head.rotation.set(0.12 + 0.3 * smooth(4.3, 5, u) - 0.3 * glad, -0.75 + 0.6 * smooth(3, 4.9, u) * (1 - out), 0);
+      arms.forEach((a, q) => { a.rotation.set(-0.95 * (smooth(2.7, 3.2, u) - smooth(4, 4.4, u)) - 2.5 * glad, 0, (q ? 1 : -1) * 0.35); });
+      const b = (t + 0.8) % 3.4 < 0.13 ? 0.12 : 1; eyes.forEach(e => { e.scale.y = b; });
+      thought.scale.setScalar(Math.max(0.001, idea * (1 + 0.12 * Math.sin(t * 8)))); thought.position.y = FLOOR + 1.02 + 0.02 * Math.sin(t * 3);
+    };
   },
 
   // Two figures talk: words, a voice and a feeling take turns in their bubbles.

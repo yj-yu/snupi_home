@@ -110,11 +110,21 @@
         return names.some(function (s) { return title.indexOf(s) === 0; }) || p.keys.some(function (k) { return keys.indexOf(k) >= 0; });
       });
       if (!mine.length && !starting.some(function (s) { return s.topics.indexOf(t.id) >= 0; })) return;
-      var n = node('topic', { id: t.id, label: t.label, broad: !!t.broad, lead: !!t.lead, papers: mine, projects: [], near: [] });
+      var n = node('topic', { id: t.id, label: t.label, broad: !!t.broad, lead: !!t.lead, host: t.host, bring: t.bring || [], papers: mine, projects: [], near: [] });
       mine.forEach(function (p) { p.topics.push(n); });
       topics.push(n); byId[n.id] = n;
     });
     var found = cluster();
+    // A topic with a host names the host's cluster and brings its own papers along.
+    topics.forEach(function (t) {
+      if (!t.host || !byId[t.host]) return;
+      var sizes = found.map(function (g) { return g.filter(function (p) { return byId[t.host].papers.indexOf(p) >= 0; }).length; }), to = found[sizes.indexOf(Math.max.apply(null, sizes))];
+      t.papers.forEach(function (p) {
+        if (to.indexOf(p) >= 0 || !t.bring.some(function (s) { return p.title.indexOf(s) === 0; })) return;
+        found.forEach(function (g) { var i = g.indexOf(p); if (i >= 0) g.splice(i, 1); }); to.push(p);
+      });
+      t.seat = to; t.broad = false;
+    });
     starting.forEach(addStarting);
     topics.forEach(function (t) {
       t.near = topics.filter(function (o) { return o !== t; }).map(function (o) {
@@ -130,7 +140,7 @@
       if (t.home) return;
       // A topic word stands by the cluster that holds most of its papers.
       var n = areas.map(function (a) { return t.papers.filter(function (p) { return p.area === a; }).length; });
-      t.area = areas[n.indexOf(Math.max.apply(null, n))]; t.color = t.area.color;
+      t.area = areas[t.seat ? found.indexOf(t.seat) : n.indexOf(Math.max.apply(null, n))]; t.color = t.area.color;
       t.core = Math.pow(Math.max.apply(null, n), 2) / t.papers.length * (t.broad ? 0.3 : 1);
       t.area.topics.push(t);
     });
@@ -154,6 +164,7 @@
       a.topics.sort(function (p, q) { return q.lead - p.lead || q.core - p.core; });
       a.label = a.topics.filter(function (t) { return !t.broad; }).slice(0, 2).map(function (t, i) { return i && !/^[A-Z]{2}/.test(t.label) ? t.label.charAt(0).toLowerCase() + t.label.slice(1) : t.label; }).join(' and ') || 'Other papers';
       if (a.start) a.label = a.start.label;
+      else if (a.topics[0] && a.topics[0].seat) a.label = a.topics[0].label;
       a.topics.slice().sort(function (p, q) { return q.papers.length - p.papers.length; }).forEach(function (t, i, l) { t.rank = i / l.length; t.out = 0; t.n = Math.max(1, t.broad ? Math.round(t.papers.length * 0.35) : t.papers.length); });
       var lead = a.topics[0];
       if (lead && lead.lead) {
@@ -947,7 +958,9 @@
       else { var g = ctx.createLinearGradient(p[0], p[1], q[0], q[1]); g.addColorStop(0, l.p.color); g.addColorStop(1, l.q.color); ctx.strokeStyle = g; }
       // Lines inside a cluster are straight; the ones between clusters swing in an arc.
       var bend = l.home ? 0 : p[0] < q[0] ? 0.12 : -0.12;
-      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo((p[0] + q[0]) / 2 + (q[1] - p[1]) * bend, (p[1] + q[1]) / 2 - (q[0] - p[0]) * bend, q[0], q[1]); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+      var cx = (p[0] + q[0]) / 2 + (q[1] - p[1]) * bend; if (cam.k < 1.02) cx = Math.max(4, Math.min(W - 4, cx)); // arcs stay on the map
+      ctx.quadraticCurveTo(cx, (p[1] + q[1]) / 2 - (q[0] - p[0]) * bend, q[0], q[1]); ctx.stroke();
     });
     areas.forEach(function (a) {
       ctx.strokeStyle = a.color; ctx.lineWidth = tall ? 0.9 : 1.15;
@@ -1422,14 +1435,13 @@
   }
   var homes = null;
   function shrink() {
-    var want = (homes || []).map(function (id) { return areas.filter(function (a) { return a.topics.some(function (t) { return t.id === (id.topic || id); }); })[0]; });
-    (homes || []).forEach(function (h) { if (h.label && byId[h.topic]) { byId[h.topic].label = h.label; byId[h.topic].area.named = byId[h.topic]; } });
+    var want = (homes || []).map(function (id) { return areas.filter(function (a) { return a.topics.some(function (t) { return t.id === id; }); })[0]; });
     want = want.filter(function (a, i) { return a && want.indexOf(a) === i; });
     areas = want.length ? want : areas.slice(0, 5);
     papers = papers.filter(function (p) { return areas.indexOf(p.area) >= 0; });
     areas.forEach(function (a) {
-      a.topics = [a.named || a.topics[0]];
-      a.float = a.papers.filter(function (p) { return p.mark && (!a.named || p.topics.indexOf(a.named) >= 0); }).sort(function (p, q) { return q.year - p.year; });
+      a.topics = a.topics.slice(0, 1);
+      a.float = a.papers.filter(function (p) { return p.mark && (!a.topics[0].seat || p.topics.indexOf(a.topics[0]) >= 0); }).sort(function (p, q) { return q.year - p.year; });
     });
     topics = areas.map(function (a) { return a.topics[0]; }).filter(Boolean);
     topics.forEach(function (t) { t.rank = 0; t.n = 99; }); // all names equally strong
