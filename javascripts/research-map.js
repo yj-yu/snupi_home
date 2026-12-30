@@ -9,8 +9,9 @@
  * cluster opens it: its papers ride two rings around a small 3D scene. Picking a topic
  * gathers its papers. The scenes live in research-map-3d.js, loaded once the map is near.
  *
- * With data-mini (Home page) the same clusters stand in one small garland, each with its
- * first word. It only links to the full map, so it has no panel, search or zoom.
+ * With data-mini (Home page) only the main clusters (`home` in the yml) stand in a loose
+ * row, each with its first word, and their selected papers float past one at a time. It
+ * only links to the full map, so it has no panel, search or zoom.
  */
 (function () {
   'use strict';
@@ -48,7 +49,6 @@
     if (text != null) e.textContent = text;
     return e;
   }
-  function plural(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
   function award(venue) {
     var m = /\((best paper|outstanding|oral|spotlight)/i.exec(venue);
     if (!m) return '';
@@ -97,7 +97,7 @@
         return names.some(function (s) { return title.indexOf(s) === 0; }) || p.keys.some(function (k) { return keys.indexOf(k) >= 0; });
       });
       if (!mine.length && !starting.some(function (s) { return s.topics.indexOf(t.id) >= 0; })) return;
-      var n = node('topic', { id: t.id, label: t.label, broad: !!t.broad, papers: mine, projects: [], near: [] });
+      var n = node('topic', { id: t.id, label: t.label, broad: !!t.broad, lead: !!t.lead, papers: mine, projects: [], near: [] });
       mine.forEach(function (p) { p.topics.push(n); });
       topics.push(n); byId[n.id] = n;
     });
@@ -138,16 +138,21 @@
     }
     areas.forEach(function (a) {
       // In words, a cluster is called by the two topics most its own.
-      a.topics.sort(function (p, q) { return q.core - p.core; });
+      a.topics.sort(function (p, q) { return q.lead - p.lead || q.core - p.core; });
       a.label = a.topics.filter(function (t) { return !t.broad; }).slice(0, 2).map(function (t, i) { return i && !/^[A-Z]{2}/.test(t.label) ? t.label.charAt(0).toLowerCase() + t.label.slice(1) : t.label; }).join(' and ') || 'Other papers';
       if (a.start) a.label = a.start.label;
       a.topics.slice().sort(function (p, q) { return q.papers.length - p.papers.length; }).forEach(function (t, i, l) { t.rank = i / l.length; t.out = 0; t.n = Math.max(1, t.broad ? Math.round(t.papers.length * 0.35) : t.papers.length); });
+      var lead = a.topics[0];
+      if (lead && lead.lead) {
+        lead.n = Math.max.apply(null, a.topics.map(function (t) { return t.n; }));
+        a.topics.forEach(function (t) { if (t !== lead) t.n = Math.min(t.n, Math.max(1, Math.round(lead.n * 0.6))); });
+      }
       a.id = 'cluster-' + (a.topics.length ? a.topics[0].id : 'other'); byId[a.id] = a;
     });
     // Each cluster gets the 3D scene of the topic that is most its own.
     var free = (data.scenes || []).slice();
     areas.forEach(function (a) {
-      if (a.start) { a.scene = { id: a.start.scene, about: a.start.about }; return; }
+      if (a.start) { a.scene = { id: a.start.scene }; return; }
       a.topics.some(function (t) {
         var mine = free.filter(function (s) { return s.topics.indexOf(t.id) >= 0; })[0];
         if (mine) { a.scene = mine; free.splice(free.indexOf(mine), 1); }
@@ -326,18 +331,37 @@
     return left;
   }
 
-  // The small version: clusters hang left to right like a garland, in rows of three on phones.
+  // The small version: main clusters in a loose row, up and down in turn, and in the free
+  // place across from each one a paper floats. On phones each cluster has its own row.
   function garland() {
-    var n = areas.length, cols = tall ? 3 : n, rows = Math.ceil(n / cols), cw = W / cols, ch = H / rows, px = tall ? 11.5 : 12.5;
+    var n = tall ? Math.min(4, areas.length) : areas.length, cw = tall ? W / 2 : W / n, ch = tall ? H / n : H, px = tall ? 13 : W < 900 ? 13 : 15;
     unit = 1;
     areas.forEach(function (a, i) {
-      var t = a.topics[0], c = i % cols, dip = tall ? (c === 1 ? 7 : -2) : (c % 2 ? 13 : -13);
-      a.R = Math.min(cw * 0.45, (ch - (tall ? 28 : 54)) / 2.4);
-      a.x = (c + 0.5) * cw; a.y = Math.floor(i / cols) * ch + ch / 2 - 11 + dip;
+      var t = a.topics[0], odd = i % 2;
+      a.off = i >= n;
+      a.R = tall ? Math.min(cw * 0.42, (ch - 26) / 2.3) : Math.min(cw * 0.4, H * 0.235);
+      if (tall) { a.x = cw * (odd ? 1.5 : 0.5); a.y = (Math.min(i, n - 1) + 0.5) * ch - 10; a.fx = W - a.x; a.fy = a.y + 8; }
+      else { a.x = (i + 0.5) * cw; a.y = odd ? H - a.R * 1.2 - 34 : a.R * 1.2 + 4; a.fx = a.x + (odd ? -8 : 8); a.fy = odd ? (a.y - a.R) / 2 + 4 : (a.y + a.R * 1.2 + 26 + H) / 2 - 4; }
+      a.fw = tall ? Math.min(150, cw * 0.86) : Math.min(148, cw * 0.84);
+      var side = a.fw / 2 + (tall ? 10 : 16); a.fx = Math.max(side, Math.min(W - side, a.fx));
       if (!t) return;
-      setFont(px, 700); t.px = px * Math.min(1, cw * (tall ? 0.98 : 1.3) / ctx.measureText(t.label).width);
-      setFont(t.px, 700); var half = ctx.measureText(t.label).width / 2 + 3;
-      t.x = Math.max(half, Math.min(W - half, a.x)); t.y = a.y + a.R * 1.16 + 9;
+      setFont(px, 700); t.px = px * Math.min(1, cw * 0.98 / ctx.measureText(t.label).width);
+      t.x = a.x; t.y = a.y + a.R * 1.16 + (tall ? 8 : 12);
+    });
+  }
+  // Each cluster sends out its selected papers one after another; a paper leaves its star,
+  // floats for a while and returns.
+  var SHOW = 7;
+  function float(now) {
+    areas.forEach(function (a, i) {
+      if (a.off || !a.float.length) return;
+      if (a.born < 1) return;
+      var time = calm ? 0 : now / 1000, turnNo = Math.floor((time + i * SHOW / areas.length) / SHOW), p = a.float[turnNo % a.float.length];
+      if (hover && hover === a.out) p = hover; // stay while someone reads it
+      if (a.out !== p) { if (a.out) { a.out.tc = 0; a.out.tb = 0; } a.out = p; p.tc = 1; p.tcw = a.fw; p.tch = a.fw * 0.72; p.tb = 1; p.bx = a.x - W / 2; p.by = a.y - H / 2; }
+      p.ta = 1; p.tcw = a.fw; p.tch = a.fw * 0.72; p.tc = 1; p.tb = 1;
+      p.tbx = a.fx - W / 2 + (calm ? 0 : Math.sin(time * 0.5 + i * 2.1) * (tall ? 6 : 12)); p.tby = a.fy - H / 2 + (calm ? 0 : Math.sin(time * 0.72 + i * 1.3) * (tall ? 4 : 6));
+      if (calm) { p.c = 1; p.b = 1; p.bx = p.tbx; p.by = p.tby; p.cw = p.tcw; p.ch = p.tch; p.a = 1; }
     });
   }
 
@@ -517,6 +541,7 @@
     if (hover && hover.kind === 'area') hover.grow = 1.09;
     papers.forEach(function (p) { p.orb = false; });
     topics.forEach(function (t) { t.ts = t.px || sizeFor(t.n); });
+    if (mini) all.forEach(function (n) { if ((n.area || n).off) n.ta = 0; });
     projects.forEach(function (p) { p.ta = 0; });
     ground = 1;
 
@@ -636,6 +661,7 @@
       p.tbx = p.vx * cam.tfree * 0.38; p.tby = 14 + p.uy * H * (tall ? 0.33 : 0.385) + (p.vy - p.uy) * H * 0.3 + p.vz * H * 0.045;
       if (p.b < 0.02) { p.bx = p.tbx; p.by = p.tby; }
     });
+    if (mini) float(now);
     areas.concat(topics, papers, projects).forEach(function (n) {
       busy = move(n, 'a', 'ta', fast, 0.004) || busy;
       busy = move(n, 'b', 'tb', mid, 0.002) || busy;
@@ -924,7 +950,7 @@
     var li = el('li'), b = el('button', 'rmap-item'), d = el('span');
     b.type = 'button'; b.dataset.id = n.id;
     b.append(thumb(n)); d.append(el('b', '', n.title));
-    d.append(n.kind === 'project' ? el('small', '', n.partner + ', ' + n.type.toLowerCase()) : venueLine(n));
+    if (!n.start) d.append(n.kind === 'project' ? el('small', '', n.partner + ', ' + n.type.toLowerCase()) : venueLine(n));
     b.append(d); li.append(b);
     b.addEventListener('mouseenter', function () { point(n, true); });
     b.addEventListener('mouseleave', function () { point(null, true); });
@@ -946,16 +972,6 @@
     });
     panel.append(box);
   }
-  function summary(list) {
-    var real = list.filter(function (p) { return !p.start; }), extra = list.length - real.length, ys = real.map(function (p) { return p.year; }), a = real.filter(function (p) { return p.award; }).length;
-    var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
-    return (real.length ? plural(real.length, 'paper') + (lo === hi ? ' in ' + lo : ' from ' + lo + ' to ' + hi) + (a ? ', ' + a + ' with an award, oral or spotlight' : '') : '') + (extra ? (real.length ? ', and ' : '') + plural(extra, 'experimental project') : '') + '.';
-  }
-  function count(n) {
-    var extra = n.papers.filter(function (p) { return p.start; }).length, real = n.papers.length - extra;
-    return [real ? plural(real, 'paper') : '', extra ? plural(extra, 'experimental project') : ''].filter(Boolean).join(', ');
-  }
-
   function showPanel(moveFocus) {
     var was = panel.hidden;
     panel.textContent = '';
@@ -970,19 +986,15 @@
       var fs = areas.filter(matches), ts = topics.filter(matches), ps = papers.filter(matches);
       h.textContent = 'Search results';
       if (!fs.length && !ts.length && !ps.length) panel.append(el('p', '', 'Nothing matches "' + search.value.trim() + '". Try a shorter word, such as video or robot.'));
-      chips('Clusters', fs); chips('Topics', ts); list(plural(ps.length, 'paper'), ps);
+      chips('Clusters', fs); chips('Topics', ts); list('Papers', ps);
     } else if (sel.kind === 'topic') {
       var mine = sel.papers;
       h.textContent = sel.label;
-      if (mine.length) panel.append(el('p', '', summary(mine)));
       chips('Studied together with', sel.near.slice(0, 6).map(function (o) { return o.t; }));
       list('Papers', mine.filter(function (p) { return !p.start; })); list('Experimental projects', mine.filter(function (p) { return p.start; })); list('Projects', sel.projects);
     } else if (sel.kind === 'area') {
       var inArea = sel.papers;
       h.textContent = sel.label;
-      if (sel.start) panel.append(el('p', '', 'A direction we are starting. Our experimental projects are its first stars.'));
-      else panel.append(el('p', '', summary(inArea)));
-      if (sel.scene) panel.append(el('p', 'rmap-scene', sel.scene.about));
       chips('Topics', sel.topics.slice().sort(function (a, b) { return b.n - a.n; }));
       list('Selected papers', inArea.filter(function (p) { return p.mark; }));
       list(sel.start ? 'Experimental projects' : inArea.some(function (p) { return p.mark; }) ? 'Other papers' : 'Papers', inArea.filter(function (p) { return !p.mark; }));
@@ -1000,7 +1012,7 @@
         panel.append(links);
       }
       if (sel.start) panel.append(el('p', '', sel.about + '.'));
-      else panel.append(el('p', '', sel.authors.map(function (s) { return String(s).replace('_', ''); }).join(', ') + (sel.count > sel.authors.length ? ' and ' + (sel.count - sel.authors.length) + ' more' : '')));
+      else panel.append(el('p', '', sel.authors.map(function (s) { return String(s).replace('_', ''); }).join(', ') + (sel.count > sel.authors.length ? ', et al.' : '')));
       chips('Cluster', [sel.area]); chips('Topics', sel.topics);
       var near = papers.filter(function (p) { return p !== sel; }).map(function (p) { return { p: p, n: kin(p, sel) }; }).filter(function (o) { return o.n > 0; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 4).map(function (o) { return o.p; });
       list('Closest papers', near);
@@ -1077,15 +1089,14 @@
   }
 
   function showTip(n, x, y) {
-    if (!n || n.kind === undefined) { tip.hidden = true; return; }
-    tip.textContent = n.kind === 'topic' ? count(n) : n.kind === 'area' ? n.label : n.title;
-    if (n.kind === 'area') tip.append(el('span', '', count(n) + ', click to open'));
+    if (!n || n.kind === 'topic') { tip.hidden = true; return; }
+    tip.textContent = n.kind === 'area' ? n.label : n.title;
     if (n.kind === 'paper') { var s = el('span'); s.append.apply(s, Array.prototype.slice.call(venueLine(n).childNodes)); tip.append(s); }
     if (n.kind === 'project') tip.append(el('span', '', n.partner));
     tip.hidden = false;
     var w = tip.offsetWidth, h = tip.offsetHeight;
     var left = Math.max(4, Math.min(cam.free - w - 4, x - w / 2)), up = y - h - 18;
-    if (n.kind === 'topic' || n.kind === 'area') { left = Math.max(4, Math.min(cam.free - w - 4, n.sx - w / 2)); up = n.sy - n.hh - h - 8; if (n.kind === 'area' && up < 4) up = n.sy + n.hh + 8; }
+    if (n.kind === 'area') { left = Math.max(4, Math.min(cam.free - w - 4, n.sx - w / 2)); up = n.sy - n.hh - h - 8; if (n.kind === 'area' && up < 4) up = n.sy + n.hh + 8; }
     tip.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(up < 4 ? y + 22 : up) + 'px)';
   }
 
@@ -1176,7 +1187,7 @@
     areas.forEach(function (a) {
       var d = el('div'); d.style.setProperty('--hue', a.color); var h = el('button', 'rmap-cluster', a.label); h.type = 'button'; h.dataset.id = a.id; d.append(h);
       a.topics.slice().sort(function (p, q) { return q.papers.length - p.papers.length; }).forEach(function (t) {
-        var b = el('button', '', t.label); b.type = 'button'; b.dataset.id = t.id; b.append(el('small', '', t.papers.length)); d.append(b);
+        var b = el('button', '', t.label); b.type = 'button'; b.dataset.id = t.id; d.append(b);
       });
       listBox.append(d);
     });
@@ -1190,7 +1201,7 @@
   /* ---------- start ---------- */
 
   function start(data) {
-    build(data); if (mini) shrink(); else controls();
+    homes = data.home; build(data); if (mini) shrink(); else controls();
     ready = true; if (status) status.textContent = '';
     papers.forEach(function (p) { p.w = p.tw = calm ? 1 : 0; });
     areas.forEach(function (a) { a.born = calm ? 1 : 0; });
@@ -1205,21 +1216,34 @@
     }
     new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; last = performance.now(); wake(); }).observe(stage);
   }
+  var homes = null;
   function shrink() {
-    areas.forEach(function (a) { a.topics = a.topics.slice(0, 1); });
+    var want = (homes || []).map(function (id) { return areas.filter(function (a) { return a.topics.some(function (t) { return t.id === id; }); })[0]; });
+    want = want.filter(function (a, i) { return a && want.indexOf(a) === i; });
+    areas = want.length ? want : areas.slice(0, 5);
+    papers = papers.filter(function (p) { return areas.indexOf(p.area) >= 0; });
+    areas.forEach(function (a) {
+      a.topics = a.topics.slice(0, 1);
+      a.float = a.papers.filter(function (p) { return p.mark; }).sort(function (p, q) { return q.year - p.year; });
+    });
     topics = areas.map(function (a) { return a.topics[0]; }).filter(Boolean);
     topics.forEach(function (t) { t.rank = 0; });
     projects = [];
     bridges = areas.slice(1).map(function (a, i) { return { a: areas[i], b: a, n: 9 }; });
   }
   function follow() {
-    // The cluster under the pointer comes forward; the click itself is an ordinary link.
-    canvas.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch') return;
+    // A plain link to the full map. On a floating paper it opens that paper there.
+    var home = root.getAttribute('href');
+    function aim(e) {
       var b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-      point(areas.filter(function (a) { return Math.hypot(a.sx - x, a.sy - y) < a.R * 1.3; })[0] || null, true);
-    });
+      var p = areas.map(function (a) { return a.out; }).filter(function (p) { return p && p.c > 0.5 && Math.abs(p.sx - x) < p.hw && Math.abs(p.sy - y) < p.hh; })[0];
+      root.setAttribute('href', p ? home.split('#')[0] + '#map/' + p.id : home);
+      return p || areas.filter(function (a) { return !a.off && Math.hypot(a.sx - x, a.sy - y) < a.R * 1.3; })[0] || null;
+    }
+    canvas.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') point(aim(e), true); });
+    canvas.addEventListener('pointerdown', aim);
     canvas.addEventListener('pointerleave', function () { point(null, true); });
+    root.addEventListener('focus', function () { if (root.matches(':focus-visible')) root.setAttribute('href', home); });
     document.addEventListener('visibilitychange', wake);
     var timer;
     new ResizeObserver(function () { clearTimeout(timer); timer = setTimeout(resize, 120); }).observe(stage);

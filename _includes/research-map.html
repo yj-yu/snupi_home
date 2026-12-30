@@ -1,7 +1,7 @@
 <link rel="stylesheet" href="{{ "/css/research-map.css" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}">
 <section class="rmap" id="research-map" aria-labelledby="rmap-title" data-research-map data-base="{{ site.baseurl }}" data-scenes="{{ "/javascripts/research-map-3d.js" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}" data-src="{{ "/research-map.json" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}">
   <h2 class="about-section-title" id="rmap-title">Research Map</h2>
-  <p class="rmap-intro">Every star is one of our papers. Papers that share topics pull together, and the clusters they form are where our research is dense. Drag to turn them, open a cluster to look inside, or pick a word to gather its papers.</p>
+  <p class="rmap-intro">Each star is a paper. Open a cluster or pick a word.</p>
   <div class="rmap-bar">
     <div class="rmap-lens" role="group" aria-label="Show on the map">
       <button type="button" data-lens="all" aria-pressed="true">All papers</button>

@@ -9,6 +9,7 @@ sitemap: false
 "projects": {{ site.data.research_map.projects | jsonify }},
 "selected": {{ site.data.research_map.selected | jsonify }},
 "scenes": {{ site.data.research_map.scenes | jsonify }},
+"home": {{ site.data.research_map.home | jsonify }},
 "starting": {{ site.data.research_map.starting | jsonify }},
 "papers": [
 {%- for p in site.publications -%}

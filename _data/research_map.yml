@@ -372,6 +372,7 @@ topics:
       - "VLIS"
   - id: safety
     label: AI safety
+    lead: true # names its cluster and is its biggest word
     keywords: ["AI Safety", "Safety", "Safety Detection"]
     papers:
       - "PROSOCIALDIALOG"
@@ -644,6 +645,7 @@ selected:
 
 # The 3D scene in the middle of a cluster belongs to the topic that is most the cluster's
 # own. The scenes are modelled in javascripts/research-map-3d.js.
+# `about` is a note for editors and is not shown on the page.
 scenes:
   - id: robot
     topics: [robotics, vla, robot-learning, navigation, humanoids, hri, embodied]
@@ -669,6 +671,10 @@ scenes:
   - id: vision
     topics: [visual-reasoning, ambiguity, interactive]
     about: "An eye marks the object it is reasoning about, inspired by v1 and Selective Vision. Our own illustration, not a figure from the papers."
+
+# The clusters on the small map of the Home page, named by any topic inside them, in this
+# order. Their selected papers float past in turn. Phones show the first four.
+home: [robotics, video, verification, safety, multilingual]
 
 # Directions the lab is starting, shown as small clusters of their own. `topics` stand
 # by this cluster whatever papers they have. `projects` are the Experimental Projects of
