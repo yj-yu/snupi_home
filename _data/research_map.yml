@@ -5,11 +5,19 @@
 # its keywords do not mention, add the start of its title to `papers`.
 # Clusters are not listed anywhere: the page finds them from the topics that papers
 # share. A `broad` topic cuts across fields (a method, a kind of evaluation), so it
-# counts for little there. `projects` also fills the Projects section of the page.
+# counts for little there. A topic with `host` names the cluster of that other topic, and
+# the papers under `bring` stand there with it. `projects` also fills the Projects section of the page.
 
 topics:
+  - id: agentic
+    label: Multimodal Agentic AI
+    lead: true
+    broad: true
+    host: video
+    bring: ["SENTRY", "VisEscape", "GuideDog", "MERLOT Reserve", "Multimodal C4"]
+    papers: ["SENTRY", "VisEscape", "GuideDog", "MERLOT Reserve", "Multimodal C4"]
   - id: video
-    label: Video understanding
+    label: Video
     keywords: ["Video Recognition", "Video LMM", "Video LLM", "Video Understanding"]
     papers:
       - "Supervising Neural Attention Models for Video Captioning by Human Gaze Data"
@@ -84,8 +92,11 @@ topics:
     papers:
       - "Teaching Metric Distance to Autoregressive Multimodal Foundational Models"
   - id: commonsense
-    label: Commonsense
+    label: Advanced Commonsense Reasoning
+    lead: true
     broad: true
+    host: multilingual
+    bring: ["Dialogue Chain-of-Thought Distillation", "SODA", "Reading Books is Great", "Localized Symbolic Knowledge", "Multimodal UNcommonsense"]
     keywords: ["Commonsense", "Commonsense Reasoning", "Commonsense Knowledge"]
     papers:
       - "MERLOT: Multimodal Neural Script Knowledge Models"
@@ -456,7 +467,7 @@ topics:
       - "CACTUS"
       - "Baymax in Reality"
   - id: multilingual
-    label: Multilingual AI
+    label: Multilingual
     keywords: ["Multilingual", "Cross-lingual"]
     papers:
       - "Towards Visual Text Design Transfer Across Languages"
@@ -675,9 +686,9 @@ scenes:
   - id: video
     topics: [video, video-qa, pretraining, stories, panoramic]
     about: "A strip of film turns around its own sound, inspired by MERLOT Reserve and Pano-AVQA. Our own illustration, not a figure from the papers."
-  - id: language
-    topics: [multilingual, korean, retrieval, reasoning]
-    about: "A globe of scripts passing messages, inspired by MASS, MAVL and our work on language-mixed chain of thought. Our own illustration, not a figure from the papers."
+  - id: foresee
+    topics: [commonsense, multilingual, reasoning]
+    about: "Someone sees that a cup is about to fall and slides a cushion under it, inspired by our work on commonsense reasoning. Our own illustration, not a figure from the papers."
   - id: talk
     topics: [dialogue, emotional, personas, audio, nonverbal]
     about: "Two figures trade words, a voice and a feeling, inspired by SODA, EgoSpeak and CACTUS. Our own illustration, not a figure from the papers."
@@ -692,15 +703,8 @@ scenes:
     about: "An eye marks the object it is reasoning about, inspired by v1 and Selective Vision. Our own illustration, not a figure from the papers."
 
 # The clusters on the small map of the Home page, named by any topic inside them, in this
-# order. Their selected papers float past in turn. An entry with a `label` goes by that name
-# on Home and shows only the selected papers of its topic.
-home:
-  - robotics
-  - video
-  - verification
-  - safety
-  - topic: commonsense
-    label: Advanced Commonsense Reasoning
+# order. Their selected papers float past in turn.
+home: [robotics, agentic, verification, safety, commonsense]
 
 # Directions the lab is starting, shown as small clusters of their own. `topics` stand
 # by this cluster whatever papers they have. `projects` are the Experimental Projects of
