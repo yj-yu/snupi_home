@@ -71,7 +71,9 @@
   .rmap-stage { height:640px; }
   .rmap-stage.is-tall { height:min(1000px, 252vw); }
   .rmap-panel { border-left:0; border-top:1px solid var(--line); overflow:visible; padding:20px 16px 18px; position:static; scroll-margin-top:84px; width:auto; }
-  .rmap .rmap-more { display:block; }
+  /* The button stays in sight at the foot of the screen while the tall map is read. */
+  .rmap-body, .rmap-stage { overflow:clip; }
+  .rmap .rmap-more { bottom:calc(14px + env(safe-area-inset-bottom)); box-shadow:0 4px 16px rgba(21,39,70,.22); display:block; margin:-54px 14px 0 auto; position:sticky; right:auto; }
   .rmap-panel.is-in { animation-name:rmap-up; }
   .rmap-list-body { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }

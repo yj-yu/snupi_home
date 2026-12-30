@@ -36,6 +36,9 @@
   var turn = { y: 0, x: 0, vy: 0, vx: 0, spin: 0 }, bridges = [];
 
   var areas = [], topics = [], papers = [], projects = [], byId = {};
+  // On a phone nothing can be pointed at, so a tapped word keeps the map in place and lights
+  // its lines (`lit`), while its papers are listed below.
+  var lit = null;
   var sel = null, trail = [], lens = 'all', query = '', hover = null;
   var W = 0, H = 0, dpr = 1, tall = false, wide = true, unit = 1;
   var cam = { x: 0, y: 0, k: 1, free: 0, tx: 0, ty: 0, tk: 1, tfree: 0 };
@@ -612,7 +615,8 @@
     if (!userZoom || sel) { cam.tk = 1; cam.tx = W / 2; cam.ty = H / 2; }
     if (!sel && open && wide) cam.tk = cam.tfree / W;
 
-    var mode = sel ? sel.kind : query ? 'query' : lens;
+    lit = tall && sel && sel.kind === 'topic' && sel.box ? sel : null;
+    var mode = lit ? 'lit' : sel ? sel.kind : query ? 'query' : lens;
     if (mode === 'topic' || mode === 'paper' || mode === 'project') {
       all.forEach(function (n) { n.ta = n.kind === 'paper' ? n.ta * 0.16 : 0; });
       ground = 0.3;
@@ -656,20 +660,21 @@
       set.forEach(function (n) { n.ta = 1; if (mode === 'projects') n.topics.forEach(function (t) { t.ta = 0.85; }); });
       gather(set, null, { home: true, share: tall ? 0.4 : 0.36, max: 146, gap: tall ? 7 : 14 });
     }
-    if (!mini && hover && !hover.tb && (mode === 'all' || mode === 'query')) spotlight(all);
+    if (lit) spotlight(all, lit);
+    else if (!mini && hover && !hover.tb && (mode === 'all' || mode === 'query')) spotlight(all, hover);
     canvas.style.touchAction = userZoom && !sel ? 'none' : 'pan-y';
     if (calm) snap(all);
     wake();
   }
 
-  function spotlight(all) {
-    var keep = [hover];
-    if (hover.kind === 'topic') keep = keep.concat(hover.papers, hover.near.map(function (o) { return o.t; }));
-    if (hover.kind === 'paper') keep = keep.concat(hover.topics);
-    if (hover.kind === 'area') keep = keep.concat(hover.topics, hover.papers);
+  function spotlight(all, on) {
+    var keep = [on];
+    if (on.kind === 'topic') keep = keep.concat(on.papers, on.near.map(function (o) { return o.t; }));
+    if (on.kind === 'paper') keep = keep.concat(on.topics);
+    if (on.kind === 'area') keep = keep.concat(on.topics, on.papers);
     all.forEach(function (n) {
       if (keep.indexOf(n) < 0) n.ta = Math.min(n.ta, n.kind === 'area' ? 0.35 : 0.13);
-      else if (hover.kind === 'topic' && n.kind === 'topic' && n !== hover) n.ta = Math.min(n.ta, 0.62);
+      else if (on.kind === 'topic' && n.kind === 'topic' && n !== on) n.ta = Math.min(n.ta, 0.62);
     });
   }
 
@@ -822,7 +827,7 @@
   }
 
   function drawLand() {
-    print = 7; [cam.x, cam.y, cam.k, cam.free, cam.g, sel ? 1 : 0].forEach(mix);
+    print = 7; [cam.x, cam.y, cam.k, cam.free, cam.g, sel && !lit ? 1 : 0].forEach(mix);
     areas.forEach(function (a) { mix(a.a); mix(a.b); mix(hover === a ? 1 : 0); });
     // While papers arrive the finished land only fades in, which costs no painting.
     var here = Math.round(papers.reduce(function (n, p) { return n + p.w; }, 0) / (papers.length || 1) * 100) / 100;
@@ -831,9 +836,9 @@
     begin(land);
     ctx.save();
     ctx.translate(cam.free / 2, H / 2); ctx.scale(cam.k, cam.k); ctx.translate(-cam.x, -cam.y);
-    areas.forEach(function (a) { stamp(a.glow, a.x, a.y, a.R * 3.4, 0.26 * cam.g * (sel ? 1 : 0.35 + 0.65 * a.a)); });
+    areas.forEach(function (a) { stamp(a.glow, a.x, a.y, a.R * 3.4, 0.26 * cam.g * (sel && !lit ? 1 : 0.35 + 0.65 * a.a)); });
     contours.forEach(function (c) {
-      var on = cam.g * (sel ? 0.8 : 0.35 + 0.65 * c.area.a);
+      var on = cam.g * (sel && !lit ? 0.8 : 0.35 + 0.65 * c.area.a);
       ctx.strokeStyle = c.color; ctx.lineWidth = 0.9 / cam.k;
       c.paths.forEach(function (p, i) { ctx.globalAlpha = (0.15 + i * 0.03) * on * (mini ? 0.5 : 0.42); ctx.stroke(p); });
     });
@@ -859,7 +864,7 @@
     var others = !focus ? [] : focus.kind === 'topic' ? (focus.a > 0.3 ? focus.papers : []) : focus.topics;
     var ring = papers.filter(function (n) { return n.orb && n.vz < 0 && n !== hover && n.c > 0.02 && n.a > 0.01; }), threads = !sel && !query && lens === 'projects' ? projects : [];
     print = 11; mix(cam.k); mix(gpu ? 1 : 0); mix(loaded);
-    topics.forEach(function (t) { mix(t.on); if (t.on >= 0.01) { mix(t.sx); mix(t.sy); mix(t.pxNow); mix(t.b); mix(t === hover ? 1 : 0); } });
+    topics.forEach(function (t) { mix(t.on); if (t.on >= 0.01) { mix(t.sx); mix(t.sy); mix(t.pxNow); mix(t.b); mix(t === hover || t === lit ? 1 : 0); } });
     others.concat(ring, threads, focus || []).forEach(function (n) { mix(n.sx); mix(n.sy); mix(n.a); mix(n.c); });
     var moving = fresh('under');
     if (!moving && seen.crisp) return;
@@ -869,7 +874,7 @@
     others.forEach(function (o, i) {
       ctx.strokeStyle = focus.kind === 'topic' ? focus.color : o.color; ctx.lineWidth = 1.3;
       // On the open map a word's threads leave from its star, softer than its lines to other words.
-      var home = !sel && focus.kind === 'topic' && focus.box, at = home ? starAt(focus) : null;
+      var home = (!sel || lit) && focus.kind === 'topic' && focus.box, at = home ? starAt(focus) : null;
       ctx.globalAlpha = (home ? 0.3 : 0.6) * Math.min(1, o.a * 1.1) * focus.a; if (ctx.globalAlpha > 0.01) curve(home ? { sx: at[0], sy: at[1] } : focus, o, i % 2 ? 0.14 : -0.14);
     });
     threads.forEach(function (p) {
@@ -883,8 +888,8 @@
       setFont(px, weightFor(t.n) === 700 || t.b > 0.5 ? 700 : 600);
       // The pale edge around words is slow to paint, so it waits until they stand still.
       if (!moving || focus) { ctx.globalAlpha = t.on * 0.85; ctx.strokeStyle = PAGE; ctx.lineWidth = Math.max(3, px * 0.24); ctx.strokeText(t.label, t.sx, t.sy); }
-      ctx.globalAlpha = t.on * (t === hover || t.b > 0.5 || t.n >= 5 ? 1 : 0.86); ctx.fillStyle = t.color; ctx.fillText(t.label, t.sx, t.sy);
-      if (t === hover && !t.tb) { var w = ctx.measureText(t.label).width; ctx.fillRect(t.sx - w / 2, t.sy + px * 0.6, w, Math.max(1.5, px * 0.07)); }
+      ctx.globalAlpha = t.on * (t === hover || t === lit || t.b > 0.5 || t.n >= 5 ? 1 : 0.86); ctx.fillStyle = t.color; ctx.fillText(t.label, t.sx, t.sy);
+      if ((t === hover || t === lit) && !t.tb) { var w = ctx.measureText(t.label).width; ctx.fillRect(t.sx - w / 2, t.sy + px * 0.6, w, Math.max(1.5, px * 0.07)); }
     });
     if (!mini && !gpu) topics.forEach(function (t, i) { wordStar(t, now, i); });
     ring.sort(function (a, b) { return a.vz - b.vz; }).forEach(card);
@@ -926,7 +931,7 @@
   function grown(t) { return ease(Math.max(0, Math.min(1, t.out * 2 - 1))); }
   function shown(t) { return t.box ? t.a * grown(t) * Math.max(0, 1 - t.b * 3) : 0; }
   function wordLines() {
-    var word = hover && hover.kind === 'topic' ? hover : null;
+    var word = lit || (hover && hover.kind === 'topic' ? hover : null);
     webs.forEach(function (l) {
       var mine = word && (l.p === word || l.q === word);
       if (l.faint && !mine) return;
@@ -996,7 +1001,7 @@
     if (!sel && cam.k > 1.5) areas.forEach(function (a) { var d = Math.hypot(a.sx - cam.free / 2, a.sy - H / 2); if (d < far) { far = d; near = a; } });
     waiting = false;
     areas.forEach(function (a, i) {
-      var open = ease(Math.min(1, a.b)), on = sel && sel !== a ? 0 : a.a * (sel ? 1 : Math.max(0, Math.min(1, ((a.born || 0) - 0.15) * 5)));
+      var open = ease(Math.min(1, a.b)), on = sel && !lit && sel !== a ? 0 : a.a * (sel && !lit ? 1 : Math.max(0, Math.min(1, ((a.born || 0) - 0.15) * 5)));
       if (on < 0.02) return;
       if (!solid.ready(i)) { waiting = true; return; }
       var size = a.R * 2.4 * cam.k * (a.g || 1), full = Math.min(cam.free * 0.94, H * 0.56);
@@ -1267,7 +1272,7 @@
       if (n === sel || (n.orb && n.vz < -0.25)) return;
       if (n.kind === 'area') { if (!sel && bestD > 900 && Math.hypot(x - n.sx, y - n.sy) < n.hw) { best = n; bestD = 900; } return; }
       // A finger on a small cluster means the cluster; its stars can be picked after zooming in.
-      if (touch && !sel && !query && n.kind === 'paper' && n.c < 0.5 && cam.k < 1.9) return;
+      if (touch && (!sel || lit) && !query && n.kind === 'paper' && n.c < 0.5 && cam.k < 1.9) return;
       var dx = Math.abs(x - n.sx) - n.hw, dy = Math.abs(y - n.sy) - n.hh;
       if (dx > slack || dy > slack) return;
       var d = n.kind === 'paper' && n.c < 0.5 ? Math.hypot(x - n.sx, y - n.sy) : 6 + Math.max(0, dx, dy);
@@ -1338,6 +1343,7 @@
       if (b.dataset.id) {
         pick(byId[b.dataset.id], { focus: true });
         if (b.closest('.rmap-list')) root.querySelector('.rmap-bar').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+        else if (lit) window.scrollTo({ top: stage.getBoundingClientRect().top + window.scrollY + lit.y - window.innerHeight * 0.45, behavior: calm ? 'auto' : 'smooth' });
         else if (!wide) stage.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
       }
       if (b.dataset.zoom) {
