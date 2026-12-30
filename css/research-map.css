@@ -17,7 +17,8 @@
 
 .rmap-body { --soft:#5d6b82; margin-top:16px; overflow:hidden; position:relative; }
 .rmap-stage { height:clamp(620px, 86vh, 780px); margin:0; overflow:hidden; position:relative; }
-.rmap-canvas { cursor:grab; display:block; height:100%; touch-action:pan-y; width:100%; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+.rmap-layer { display:block; height:100%; left:0; pointer-events:none; position:absolute; top:0; width:100%; }
+.rmap-canvas { cursor:grab; position:relative; display:block; height:100%; touch-action:pan-y; width:100%; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
 .rmap-canvas.is-over { cursor:pointer; }
 .rmap-canvas.is-drag { cursor:grabbing; }
 .rmap-status { color:var(--soft); font-size:.9rem; left:0; margin:0; position:absolute; right:0; text-align:center; top:46%; }
