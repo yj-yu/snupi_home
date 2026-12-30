@@ -1480,6 +1480,8 @@ permalink: aboutus.html
 
       </section>
 
+      {% include research-map.html %}
+
       <section class="projects-work-section" data-projects-section>
         <div class="projects-heading-row">
           <h2 class="projects-section-heading">Projects</h2>
@@ -1503,13 +1505,9 @@ permalink: aboutus.html
             </div>
             <div class="projects-card-body">
               <div class="projects-detail-grid">
-                <article class="project-detail-card"><img src="images/fundings/NRF.png" alt="NRF"><div><h4 class="project-detail-title">Multimodal Action Agent Active Learning</h4></div></article>
-                <article class="project-detail-card"><img src="images/fundings/NRF.png" alt="NRF"><div><h4 class="project-detail-title">Multimodal RLHF for Learning Support</h4></div></article>
-                <article class="project-detail-card"><img src="images/fundings/NRF.png" alt="NRF"><div><h4 class="project-detail-title">VLM-Based Adaptive Long-Horizon Planning for Multi-Humanoid Collaboration</h4></div></article>
-                <article class="project-detail-card"><img src="images/fundings/IITP.png" alt="IITP"><div><h4 class="project-detail-title">Multi-Humanoid Autonomous Collaboration</h4></div></article>
-                <article class="project-detail-card"><img src="images/fundings/IITP.png" alt="IITP"><div><h4 class="project-detail-title">Physical AI World Foundation Model</h4></div></article>
-                <article class="project-detail-card"><img src="images/fundings/IITP.png" alt="IITP"><div><h4 class="project-detail-title">ADPO Combat Planning Model</h4></div></article>
-                <article class="project-detail-card"><img src="images/fundings/keit.png" alt="KEIT"><div><h4 class="project-detail-title">Large Action Model Digital Twin Operation</h4></div></article>
+                {% for project in site.data.research_map.projects %}{% if project.kind == "grants" %}
+                <article class="project-detail-card"><img src="images/fundings/{{ project.logo }}" alt="{{ project.partner }}"><div><h4 class="project-detail-title">{{ project.title }}</h4></div></article>
+                {% endif %}{% endfor %}
               </div>
             </div>
           </article>
@@ -1528,11 +1526,9 @@ permalink: aboutus.html
             </div>
             <div class="projects-card-body">
               <div class="projects-detail-grid">
-                <article class="project-detail-card"><img src="images/fundings/skt.png" alt="SK Telecom"><div><h4 class="project-detail-title">Proprietary AI Foundation Model</h4></div></article>
-                <article class="project-detail-card"><img src="images/fundings/SK_Hynix.png" alt="SK Hynix"><div><h4 class="project-detail-title">Procedure Violation Detection</h4></div></article>
-                <article class="project-detail-card"><img src="images/fundings/poscodx.png" alt="POSCO DX"><div><h4 class="project-detail-title">Industrial Anomaly Detection</h4></div></article>
-                <article class="project-detail-card"><img src="images/fundings/google_research.png" alt="Google Research"><div><h4 class="project-detail-title">Embodied Commonsense Reasoning</h4></div></article>
-                <article class="project-detail-card"><img src="images/fundings/hyundai.png" alt="Hyundai"><div><h4 class="project-detail-title">Vehicle Control Agent</h4></div></article>
+                {% for project in site.data.research_map.projects %}{% if project.kind == "industry" %}
+                <article class="project-detail-card"><img src="images/fundings/{{ project.logo }}" alt="{{ project.partner }}"><div><h4 class="project-detail-title">{{ project.title }}</h4></div></article>
+                {% endif %}{% endfor %}
               </div>
             </div>
           </article>

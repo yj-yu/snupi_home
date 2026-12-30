@@ -362,3 +362,12 @@
 - **People**: `images/people/`
 - **Publications**: `images/papers/`
 - **Gallery**: `images/gallery/`
+
+## Research map (About Us)
+
+The map on the About Us page is built from `_publications` and `_data/research_map.yml`.
+
+- A new paper joins the map by itself when one of its `keywords` matches a topic in `_data/research_map.yml`. To put it under another topic, add the start of its title to that topic's `papers` list.
+- Awards come from the `conference` field: `(Oral)`, `(Spotlight)`, `(Outstanding)` or `(Best paper)`.
+- Grants and industry projects are listed under `projects` in the same file, which also fills the Projects section of the page.
+- Run `python3 scripts/make_map_thumbs.py` after adding a paper figure. Without it the map loads the full size figure.
