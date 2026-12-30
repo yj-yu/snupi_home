@@ -2,13 +2,13 @@
 <style>
 .home-map { color:#152746; display:block; font-family:var(--site-font-family); margin:0 auto 34px; max-width:1040px; position:relative; text-align:center; text-decoration:none; z-index:1; }
 .home-map[hidden] { display:none; }
-.home-map .rmap-stage { height:350px; position:relative; }
+.home-map .rmap-stage { height:362px; position:relative; }
 .home-map .rmap-layer { display:block; height:100%; left:0; pointer-events:none; position:absolute; top:0; width:100%; }
 .home-map .rmap-canvas { cursor:pointer; display:block; height:100%; position:relative; width:100%; }
 .home-map-go { color:#1a5fd6; display:inline-block; font-size:.88rem; font-weight:600; margin-top:4px; }
 .home-map:hover .home-map-go { text-decoration:underline; text-underline-offset:3px; }
 .home-map:focus-visible { outline:2px solid #1a5fd6; outline-offset:4px; }
-@media only screen and (max-width:663px) { .home-map .rmap-stage { height:540px; } }
+@media only screen and (max-width:663px) { .home-map .rmap-stage { height:694px; } }
 </style>
 <a class="home-map" href="{{ "/aboutus.html" | prepend: site.baseurl }}#research-map" data-research-map data-mini data-base="{{ site.baseurl }}" data-scenes="{{ "/javascripts/research-map-3d.js" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}" data-src="{{ "/research-map.json" | prepend: site.baseurl }}?v={{ site.time | date: "%Y%m%d%H%M%S" }}">
   <div class="rmap-stage"><canvas class="rmap-canvas" aria-hidden="true"></canvas></div>

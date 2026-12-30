@@ -692,8 +692,15 @@ scenes:
     about: "An eye marks the object it is reasoning about, inspired by v1 and Selective Vision. Our own illustration, not a figure from the papers."
 
 # The clusters on the small map of the Home page, named by any topic inside them, in this
-# order. Their selected papers float past in turn. Phones show the first four.
-home: [robotics, video, verification, safety, multilingual]
+# order. Their selected papers float past in turn. An entry with a `label` goes by that name
+# on Home and shows only the selected papers of its topic.
+home:
+  - robotics
+  - video
+  - verification
+  - safety
+  - topic: commonsense
+    label: Advanced Commonsense Reasoning
 
 # Directions the lab is starting, shown as small clusters of their own. `topics` stand
 # by this cluster whatever papers they have. `projects` are the Experimental Projects of

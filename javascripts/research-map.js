@@ -353,7 +353,7 @@
   // The small version: main clusters in a loose row, up and down in turn, and in the free
   // place across from each one a paper floats. On phones each cluster has its own row.
   function garland() {
-    var n = tall ? Math.min(4, areas.length) : areas.length, cw = tall ? W / 2 : W / n, ch = tall ? H / n : H, px = tall ? 13 : W < 900 ? 13 : 15;
+    var n = areas.length, cw = tall ? W / 2 : W / n, ch = tall ? (H - 14) / n : H, px = tall ? 13 : W < 900 ? 13 : 15;
     unit = 1;
     areas.forEach(function (a, i) {
       var t = a.topics[0], odd = i % 2;
@@ -364,7 +364,12 @@
       a.fw = tall ? Math.min(150, cw * 0.86) : Math.min(148, cw * 0.84);
       var side = a.fw / 2 + (tall ? 10 : 16); a.fx = Math.max(side, Math.min(W - side, a.fx));
       if (!t) return;
-      setFont(px, 700); t.px = px * Math.min(1, cw * 0.98 / ctx.measureText(t.label).width);
+      setFont(px, 700);
+      // A long name takes two lines.
+      var room = cw * 0.98, words = t.label.split(' ');
+      t.two = null;
+      if (ctx.measureText(t.label).width > room && words.length > 1) { var last = words.pop(); t.two = [words.join(' '), last]; if (!tall && !odd) { a.fy += 4; a.fw *= 0.93; } }
+      t.px = px * Math.min(1, room / ctx.measureText(t.two ? t.two[0] : t.label).width);
       t.x = a.x; t.y = a.y + a.R * 1.16 + (tall ? 8 : 12);
     });
   }
@@ -887,8 +892,8 @@
       var px = t.pxNow;
       setFont(px, weightFor(t.n) === 700 || t.b > 0.5 ? 700 : 600);
       // The pale edge around words is slow to paint, so it waits until they stand still.
-      if (!moving || focus) { ctx.globalAlpha = t.on * 0.85; ctx.strokeStyle = PAGE; ctx.lineWidth = Math.max(3, px * 0.24); ctx.strokeText(t.label, t.sx, t.sy); }
-      ctx.globalAlpha = t.on * (t === hover || t === lit || t.b > 0.5 || t.n >= 5 ? 1 : 0.86); ctx.fillStyle = t.color; ctx.fillText(t.label, t.sx, t.sy);
+      if (!moving || focus) { ctx.globalAlpha = t.on * 0.85; ctx.strokeStyle = PAGE; ctx.lineWidth = Math.max(3, px * 0.24); (t.two || [t.label]).forEach(function (s, i) { ctx.strokeText(s, t.sx, t.sy + i * px * 1.18); }); }
+      ctx.globalAlpha = t.on * (t === hover || t === lit || t.b > 0.5 || t.n >= 5 ? 1 : 0.86); ctx.fillStyle = t.color; (t.two || [t.label]).forEach(function (s, i) { ctx.fillText(s, t.sx, t.sy + i * px * 1.18); });
       if ((t === hover || t === lit) && !t.tb) { var w = ctx.measureText(t.label).width; ctx.fillRect(t.sx - w / 2, t.sy + px * 0.6, w, Math.max(1.5, px * 0.07)); }
     });
     if (!mini && !gpu) topics.forEach(function (t, i) { wordStar(t, now, i); });
@@ -1417,16 +1422,17 @@
   }
   var homes = null;
   function shrink() {
-    var want = (homes || []).map(function (id) { return areas.filter(function (a) { return a.topics.some(function (t) { return t.id === id; }); })[0]; });
+    var want = (homes || []).map(function (id) { return areas.filter(function (a) { return a.topics.some(function (t) { return t.id === (id.topic || id); }); })[0]; });
+    (homes || []).forEach(function (h) { if (h.label && byId[h.topic]) { byId[h.topic].label = h.label; byId[h.topic].area.named = byId[h.topic]; } });
     want = want.filter(function (a, i) { return a && want.indexOf(a) === i; });
     areas = want.length ? want : areas.slice(0, 5);
     papers = papers.filter(function (p) { return areas.indexOf(p.area) >= 0; });
     areas.forEach(function (a) {
-      a.topics = a.topics.slice(0, 1);
-      a.float = a.papers.filter(function (p) { return p.mark; }).sort(function (p, q) { return q.year - p.year; });
+      a.topics = [a.named || a.topics[0]];
+      a.float = a.papers.filter(function (p) { return p.mark && (!a.named || p.topics.indexOf(a.named) >= 0); }).sort(function (p, q) { return q.year - p.year; });
     });
     topics = areas.map(function (a) { return a.topics[0]; }).filter(Boolean);
-    topics.forEach(function (t) { t.rank = 0; });
+    topics.forEach(function (t) { t.rank = 0; t.n = 99; }); // all names equally strong
     projects = [];
     bridges = areas.slice(1).map(function (a, i) { return { a: areas[i], b: a, n: 9 }; });
   }
