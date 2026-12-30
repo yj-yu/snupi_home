@@ -1,0 +1,652 @@
+# Research map on the About Us page.
+#
+# A new paper joins the map by itself when one of its `keywords` (in _publications)
+# matches a `keywords` entry below, ignoring case. To place a paper under a topic
+# its keywords do not mention, add the start of its title to `papers`.
+# `area` is one of the ids under `areas`. `projects` also fills the Projects
+# section of the About Us page.
+
+areas:
+  - { id: agents, label: Multimodal Agents, color: '#1a5fd6' }
+  - { id: world, label: World Foundation Models, color: '#7440c9' }
+  - { id: physical, label: Physical Intelligence, color: '#c84a12' }
+  - { id: efficient, label: Efficient On-Device Intelligence, color: '#0a7f74' }
+  - { id: human, label: Safe & Human-Centered AI, color: '#b82565' }
+
+topics:
+  - id: video
+    label: Video understanding
+    area: agents
+    keywords: ["Video Recognition", "Video LMM", "Video LLM", "Video Understanding"]
+    papers:
+      - "Supervising Neural Attention Models for Video Captioning by Human Gaze Data"
+      - "End-to-end Concept Word Detection for Video Captioning, Retrieval, and Question Answering"
+      - "A Memory Network Approach for Story-based Temporal Summarization of 360° Videos"
+      - "A Deep Ranking Model for Spatio-Temporal Highlight Detection from a 360° Video"
+      - "MERLOT: Multimodal Neural Script Knowledge Models"
+      - "Automatic Curation of Large-Scale Datasets for Audio-Visual Representation Learning"
+      - "Self-Supervised Learning of Compressed Video Representations"
+      - "Parameter Efficient Multimodal Transformers for Video Representation Learning"
+      - "MERLOT Reserve"
+      - "Long Story Short"
+      - "SMILE"
+      - "Tuning Large Multimodal Models for Videos using Reinforcement Learning from AI Feedback"
+      - "ActionSwitch"
+      - "i-SRT"
+      - "SlumpGuard"
+      - "Speaking Beyond Language"
+      - "HIPPO-VIDEO"
+      - "SENTRY"
+  - id: video-qa
+    label: Video QA
+    area: agents
+    keywords: ["Video QA", "VideoQA"]
+    papers:
+      - "TGIF-QA"
+      - "A Joint Sequence Fusion Model for Video Question Answering and Retrieval"
+      - "MERLOT: Multimodal Neural Script Knowledge Models"
+      - "Pano-AVQA"
+      - "Long Story Short"
+  - id: audio
+    label: Audio and speech
+    area: agents
+    keywords: ["Audio", "Speech", "AudioLLM"]
+    papers:
+      - "Automatic Curation of Large-Scale Datasets for Audio-Visual Representation Learning"
+      - "Pano-AVQA"
+      - "MERLOT Reserve"
+      - "Connecting the Dots between Audio and Text without Parallel Data through Visual Knowledge Transfer"
+      - "DEEPTalk"
+      - "EgoSpeak"
+      - "MAVL"
+      - "Do Language Models Associate Sound with Meaning? A Multimodal Study of Sound Symbolism"
+  - id: visual-reasoning
+    label: Visual reasoning
+    area: agents
+    keywords: ["Visual Reasoning", "Visual Grounding", "Multimodal Reasoning"]
+    papers:
+      - "TGIF-QA"
+      - "Selective Vision is the Challenge for Visual Reasoning"
+      - "Don't Look Only Once"
+      - "InfoCausalQA"
+      - "Explain with Visual Keypoints Like a Real Mentor! A Benchmark for Multimodal Solution Explanation"
+      - "Teaching Metric Distance to Autoregressive Multimodal Foundational Models"
+      - "v1: Learning to Point Visual Tokens for Multimodal Mathematical Grounded Reasoning"
+      - "Anchored by an Afterthought"
+      - "What MLLMs Learn about When they Learn about Multimodal Reasoning"
+  - id: commonsense
+    label: Commonsense
+    area: agents
+    keywords: ["Commonsense", "Commonsense Reasoning", "Commonsense Knowledge"]
+    papers:
+      - "MERLOT: Multimodal Neural Script Knowledge Models"
+      - "MERLOT Reserve"
+      - "Dialogue Chain-of-Thought Distillation for Commonsense-aware Conversational Agents"
+      - "SODA"
+      - "Reading Books is Great, But Not if You Are Driving! Visually Grounded Reasoning about Defeasible Commonsense Norms"
+      - "Localized Symbolic Knowledge Distillation for Visual Commonsense Models"
+      - "SMILE"
+      - "CANVAS"
+      - "Multimodal UNcommonsense"
+  - id: ambiguity
+    label: Ambiguity
+    area: agents
+    keywords: ["Ambiguity"]
+    papers:
+      - "CLARA"
+      - "Can visual language models resolve textual ambiguity with visual cues? Let visual puns tell you!"
+      - "VAGUE"
+      - "What Users Leave Unsaid"
+  - id: stories
+    label: Visual stories
+    area: agents
+    keywords: ["Visual Storytelling"]
+    papers:
+      - "A Memory Network Approach for Story-based Temporal Summarization of 360° Videos"
+      - "Character Grounding and Re-Identification in Story of Videos and Text Descriptions"
+      - "Transitional Adaptation of Pretrained Models for Visual Storytelling"
+  - id: panoramic
+    label: 360° video
+    area: agents
+    keywords: ["Panoramic Video"]
+    papers:
+      - "A Memory Network Approach for Story-based Temporal Summarization of 360° Videos"
+      - "A Deep Ranking Model for Spatio-Temporal Highlight Detection from a 360° Video"
+      - "Pano-AVQA"
+  - id: egocentric
+    label: Egocentric vision
+    area: agents
+    keywords: ["Egocentric"]
+    papers:
+      - "EgoSpeak"
+      - "GuideDog"
+  - id: retrieval
+    label: Retrieval
+    area: agents
+    keywords: ["Information Retrieval", "Multimodal Retrieval", "Image Retrieval"]
+    papers:
+      - "End-to-end Concept Word Detection for Video Captioning, Retrieval, and Question Answering"
+      - "A Joint Sequence Fusion Model for Video Question Answering and Retrieval"
+      - "Dual Compositional Learning in Interactive Image Retrieval"
+      - "MASS"
+      - "Zero-shot Multimodal Document Retrieval via Cross-modal Question Generation"
+      - "NMIXX"
+  - id: llm-agents
+    label: LLM agents
+    area: agents
+    keywords: ["LLM Agents", "Agentic AI", "Agent"]
+    papers:
+      - "Persona Dynamics"
+      - "VisEscape"
+      - "Self-Improving CAD Generation Agents with Finite Element Analysis as Feedback"
+      - "ResearchMath-14K"
+      - "SENTRY"
+  - id: math
+    label: Math reasoning
+    area: agents
+    keywords: ["Math", "Math Reasoning"]
+    papers:
+      - "Explain with Visual Keypoints Like a Real Mentor! A Benchmark for Multimodal Solution Explanation"
+      - "Tracing Mathematical Proficiency Through Problem-Solving Processes"
+      - "Judging What We Cannot Solve"
+      - "ResearchMath-14K"
+      - "v1: Learning to Point Visual Tokens for Multimodal Mathematical Grounded Reasoning"
+      - "Soohak"
+  - id: reasoning
+    label: Chain of thought
+    area: agents
+    keywords: ["CoT", "Chain-of-thought"]
+    papers:
+      - "Symbolic Chain-of-Thought Distillation"
+      - "Dialogue Chain-of-Thought Distillation for Commonsense-aware Conversational Agents"
+      - "Language Models as Compilers"
+      - "Pushing on Multilingual Reasoning Models with Language-Mixed Chain-of-Thought"
+      - "Revisiting the Uniform Information Density Hypothesis in LLM Reasoning"
+  - id: documents
+    label: Charts and documents
+    area: agents
+    keywords: ["Document", "Chart Generation"]
+    papers:
+      - "C^2 : Scalable Auto-Feedback for LLM-based Chart Generation"
+      - "Zero-shot Multimodal Document Retrieval via Cross-modal Question Generation"
+      - "InfoCausalQA"
+      - "STAGE"
+  - id: pretraining
+    label: Multimodal pretraining
+    area: agents
+    keywords: ["Multimodal Pretraining"]
+    papers:
+      - "MERLOT: Multimodal Neural Script Knowledge Models"
+      - "Automatic Curation of Large-Scale Datasets for Audio-Visual Representation Learning"
+      - "Parameter Efficient Multimodal Transformers for Video Representation Learning"
+      - "MERLOT Reserve"
+      - "Fusing Pre-trained Language Models with Multimodal Prompts through Reinforcement Learning"
+      - "Multimodal C4"
+      - "Are Any-to-Any Models More Consistent Across Modality Transfers Than Specialists?"
+      - "A Matched-Budget Audit Framework for Recaptioned Image-Text Supervision Distributions"
+  - id: science
+    label: AI for science
+    area: agents
+    keywords: ["AI for Science"]
+    papers:
+      - "When AI Co-Scientists Fail"
+      - "Judging What We Cannot Solve"
+      - "ResearchMath-14K"
+      - "Soohak"
+  - id: interfaces
+    label: Web and UI
+    area: agents
+    keywords: ["WebUI", "UI/UX"]
+    papers:
+      - "Do MLLMs Capture How Interfaces Guide User Behavior? A Benchmark for Multimodal UI/UX Design Understanding"
+      - "A11YN"
+  - id: world-models
+    label: World models
+    area: world
+    keywords: ["World Models"]
+    papers:
+      - "PonderPounce-WM"
+  - id: image-gen
+    label: Image generation
+    area: world
+    keywords: ["Image Generation", "Text-to-Image"]
+    papers:
+      - "Navigating Text-To-Image Customization"
+      - "Layout-and-Retouch"
+      - "Towards Visual Text Design Transfer Across Languages"
+      - "TIPO"
+      - "Spanning Tree Autoregressive Visual Generation"
+      - "Negation Without Confusion"
+  - id: video-gen
+    label: Video generation
+    area: world
+    keywords: ["Video Generation"]
+    papers:
+      - "V.I.P."
+  - id: diffusion
+    label: Diffusion
+    area: world
+    keywords: ["Diffusion"]
+    papers:
+      - "Navigating Text-To-Image Customization"
+      - "Layout-and-Retouch"
+      - "DisCoRD"
+      - "V.I.P."
+      - "Diffusion-Driven Two-Stage Active Learning for Low-Budget Semantic Segmentation"
+      - "SceneAdapt"
+      - "TIPO"
+  - id: motion
+    label: Human motion
+    area: world
+    keywords: ["Human Motion", "HOI"]
+    papers:
+      - "DisCoRD"
+      - "SceneAdapt"
+      - "JointHOI"
+  - id: three-d
+    label: 3D and CAD
+    area: world
+    keywords: ["3D Generation", "CAD Generation"]
+    papers:
+      - "DEEPTalk"
+      - "Self-Improving CAD Generation Agents with Finite Element Analysis as Feedback"
+      - "JointHOI"
+  - id: autoregressive
+    label: Autoregressive models
+    area: world
+    keywords: ["Autoregressive"]
+    papers:
+      - "Teaching Metric Distance to Autoregressive Multimodal Foundational Models"
+      - "Spanning Tree Autoregressive Visual Generation"
+      - "Real-Time Execution with Autoregressive Policies"
+  - id: personalization
+    label: Personalization
+    area: world
+    keywords: ["Personalization"]
+    papers:
+      - "Navigating Text-To-Image Customization"
+      - "Layout-and-Retouch"
+  - id: simulation
+    label: Simulation
+    area: world
+    keywords: ["Simulation", "FEA"]
+    papers:
+      - "VisEscape"
+      - "XNav-Pipe"
+      - "Self-Improving CAD Generation Agents with Finite Element Analysis as Feedback"
+  - id: vla
+    label: Vision-language-action
+    area: physical
+    keywords: ["VLA", "Vision-Language-Action"]
+    papers:
+      - "D2E: Scaling Vision-Action Pretraining on Desktop Data for Transfer to Embodied AI"
+      - "vla-eval"
+      - "MicroVLA"
+      - "Real-Time Execution with Autoregressive Policies"
+      - "PonderPounce: A Pretrained MLLM as an Episode Context Engine for Robot Control"
+      - "PonderPounce-WM"
+  - id: robot-learning
+    label: Robot learning
+    area: physical
+    keywords: ["Robot Learning"]
+    papers:
+      - "D2E: Scaling Vision-Action Pretraining on Desktop Data for Transfer to Embodied AI"
+      - "Same Trajectory, Contradictory Rewards"
+      - "Real-Time Execution with Autoregressive Policies"
+      - "PonderPounce: A Pretrained MLLM as an Episode Context Engine for Robot Control"
+      - "PonderPounce-WM"
+  - id: navigation
+    label: Robot navigation
+    area: physical
+    keywords: ["Navigation"]
+    papers:
+      - "Zero-shot Active Visual Search"
+      - "CANVAS"
+      - "XNav-Pipe"
+      - "CostNav"
+  - id: humanoids
+    label: Humanoids
+    area: physical
+    keywords: ["Humanoid"]
+    papers:
+      - "K-pop Demon Robots"
+      - "Baymax in Reality"
+      - "HumanoidToolBench"
+  - id: hri
+    label: Human-robot interaction
+    area: physical
+    keywords: ["Human-Robot Interaction"]
+    papers:
+      - "CLARA"
+      - "CANVAS"
+      - "K-pop Demon Robots"
+      - "Baymax in Reality"
+  - id: embodied
+    label: Embodied agents
+    area: physical
+    keywords: ["Embodied AI", "EmbodiedAI"]
+    papers:
+      - "CANVAS"
+      - "Subtle Risks, Critical Failures"
+      - "D2E: Scaling Vision-Action Pretraining on Desktop Data for Transfer to Embodied AI"
+      - "SafeBranch"
+      - "HumanoidToolBench"
+  - id: industrial
+    label: Industrial AI
+    area: physical
+    keywords: ["Industrial AI", "Industrial Application"]
+    papers:
+      - "SlumpGuard"
+      - "SENTRY"
+  - id: distillation
+    label: Distillation
+    area: efficient
+    keywords: ["Distillation"]
+    papers:
+      - "Symbolic Chain-of-Thought Distillation"
+      - "Dialogue Chain-of-Thought Distillation for Commonsense-aware Conversational Agents"
+      - "SODA"
+      - "Localized Symbolic Knowledge Distillation for Visual Commonsense Models"
+      - "V.I.P."
+  - id: small-models
+    label: Small models
+    area: efficient
+    keywords: ["Efficient AI", "Model Lightweighting"]
+    papers:
+      - "Parameter Efficient Multimodal Transformers for Video Representation Learning"
+      - "Symbolic Chain-of-Thought Distillation"
+      - "MicroVLA"
+      - "Small Models Scout Bottleneck Order for Large-Model Data Control"
+  - id: adaptation
+    label: Low-rank adaptation
+    area: efficient
+    keywords: ["PEFT", "Low-rank Adaptation"]
+    papers:
+      - "Navigating Text-To-Image Customization"
+      - "SEAL"
+  - id: curation
+    label: Data curation
+    area: efficient
+    keywords: ["Data Curation", "Video Dataset Curation"]
+    papers:
+      - "Automatic Curation of Large-Scale Datasets for Audio-Visual Representation Learning"
+      - "Multimodal C4"
+      - "Small Models Scout Bottleneck Order for Large-Model Data Control"
+      - "A Matched-Budget Audit Framework for Recaptioned Image-Text Supervision Distributions"
+  - id: active-learning
+    label: Active learning
+    area: efficient
+    keywords: ["Active Learning"]
+    papers:
+      - "Diffusion-Driven Two-Stage Active Learning for Low-Budget Semantic Segmentation"
+      - "Random Is Hard to Beat"
+  - id: real-time
+    label: Real-time AI
+    area: efficient
+    keywords: ["Real-Time Execution"]
+    papers:
+      - "ActionSwitch"
+      - "EgoSpeak"
+      - "SlumpGuard"
+      - "Real-Time Execution with Autoregressive Policies"
+      - "SENTRY"
+  - id: self-supervised
+    label: Self-supervised learning
+    area: efficient
+    keywords: ["Self-Supervised Learning"]
+    papers:
+      - "MERLOT: Multimodal Neural Script Knowledge Models"
+      - "Automatic Curation of Large-Scale Datasets for Audio-Visual Representation Learning"
+      - "Self-Supervised Learning of Compressed Video Representations"
+  - id: architecture
+    label: Network architecture
+    area: efficient
+    keywords: ["Mechanistic Interpretability", "Transformers", "Transformer"]
+    papers:
+      - "Parameter Efficient Multimodal Transformers for Video Representation Learning"
+      - "Revisiting Residual Connections"
+      - "Reader"
+  - id: decoding
+    label: Decoding
+    area: efficient
+    keywords: ["Lookahead Decoding"]
+    papers:
+      - "NeuroLogic A* esque Decoding"
+      - "VLIS"
+  - id: safety
+    label: AI safety
+    area: human
+    keywords: ["AI Safety", "Safety", "Safety Detection"]
+    papers:
+      - "PROSOCIALDIALOG"
+      - "WILDGUARD"
+      - "WILDTEAMING at Scale"
+      - "Representation Bending for Large Language Model Safety"
+      - "G1yphD3c0de"
+      - "Subtle Risks, Critical Failures"
+      - "SafeBranch"
+  - id: preference
+    label: Preference alignment
+    area: human
+    keywords: ["DPO", "Alignment", "LLM Alignment", "RLAIF", "Human Preference", "Preference Learning"]
+    papers:
+      - "Aligning Large Language Models by On-Policy Self-Judgment"
+      - "Tuning Large Multimodal Models for Videos using Reinforcement Learning from AI Feedback"
+      - "i-SRT"
+      - "V.I.P."
+      - "KL Penalty Control via Perturbation for Direct Preference Optimization"
+      - "Random Is Hard to Beat"
+      - "SafeBranch"
+  - id: rl
+    label: Reinforcement learning
+    area: human
+    keywords: ["Reinforcement Learning"]
+    papers:
+      - "Fusing Pre-trained Language Models with Multimodal Prompts through Reinforcement Learning"
+      - "Tuning Large Multimodal Models for Videos using Reinforcement Learning from AI Feedback"
+      - "Persona Dynamics"
+  - id: facts
+    label: Fact verification
+    area: human
+    keywords: ["Fact Verification", "Fact checking", "Misinformation"]
+    papers:
+      - "How to Train Your Fact Verifier"
+      - "When AI Co-Scientists Fail"
+      - "Verifying the Verifiers"
+  - id: personas
+    label: Personas
+    area: human
+    keywords: ["Personality"]
+    papers:
+      - "Pearl"
+      - "Do LLMs Have Distinct and Consistent Personality? TRAIT"
+      - "Persona Dynamics"
+      - "The Wedge Questions"
+  - id: dialogue
+    label: Conversation
+    area: human
+    keywords: ["Conversation", "Dialog", "Dialogue", "Dialogue System", "Chatbot"]
+    papers:
+      - "PROSOCIALDIALOG"
+      - "CHAMPAGNE"
+      - "Dialogue Chain-of-Thought Distillation for Commonsense-aware Conversational Agents"
+      - "SODA"
+      - "Can Large Language Models be Good Emotional Supporter? Mitigating Preference Bias on Emotional Support Conversation"
+      - "Pearl"
+      - "CACTUS"
+      - "EgoSpeak"
+      - "Speaking Beyond Language"
+  - id: emotional
+    label: Emotional support
+    area: human
+    keywords: ["Psychological Counseling"]
+    papers:
+      - "Can Large Language Models be Good Emotional Supporter? Mitigating Preference Bias on Emotional Support Conversation"
+      - "CACTUS"
+      - "Baymax in Reality"
+  - id: multilingual
+    label: Multilingual AI
+    area: human
+    keywords: ["Multilingual", "Cross-lingual"]
+    papers:
+      - "Towards Visual Text Design Transfer Across Languages"
+      - "MAVL"
+      - "NMIXX"
+      - "Pushing on Multilingual Reasoning Models with Language-Mixed Chain-of-Thought"
+      - "Redefining Evaluation Standards"
+      - "Right at My Level"
+      - "ConlangBench"
+  - id: korean
+    label: Korean language models
+    area: human
+    keywords: ["korean-LLM"]
+    papers:
+      - "HyperCLOVA X Technical Report"
+      - "Redefining Evaluation Standards"
+  - id: nonverbal
+    label: Nonverbal cues
+    area: human
+    keywords: ["Nonverbal Conversation"]
+    papers:
+      - "SMILE"
+      - "Speaking Beyond Language"
+      - "Mind the Motions"
+  - id: education
+    label: Education
+    area: human
+    keywords: ["Education", "Knowledge Tracing"]
+    papers:
+      - "Large Language Models are Students at Various Levels"
+      - "Explain with Visual Keypoints Like a Real Mentor! A Benchmark for Multimodal Solution Explanation"
+      - "Tracing Mathematical Proficiency Through Problem-Solving Processes"
+      - "Right at My Level"
+  - id: accessibility
+    label: Accessibility
+    area: human
+    keywords: ["Accessibility"]
+    papers:
+      - "GuideDog"
+      - "A11YN"
+  - id: health
+    label: Health and medicine
+    area: human
+    keywords: ["Medical", "Biomedical"]
+    papers:
+      - "TimesVector"
+      - "How well do large language model-based chatbots perform in oral and maxillofacial radiology?"
+      - "Scalp Diagnostic System With Label-Free Segmentation and Training-Free Image Translation"
+      - "Baymax in Reality"
+  - id: fairness
+    label: Fairness and culture
+    area: human
+    keywords: ["Fairness", "Societal Implications"]
+    papers:
+      - "Investigating Counterfactual Unfairness in LLMs towards Identities through Humor"
+      - "The Wedge Questions"
+  - id: bias
+    label: Model bias
+    area: human
+    keywords: ["Debiasing"]
+    papers:
+      - "MASS"
+      - "Anchored by an Afterthought"
+      - "Negation Without Confusion"
+  - id: benchmarks
+    label: Benchmarks
+    area: human
+    keywords: ["Benchmark", "LLM Evaluation", "Evaluation", "Evaluation Harness"]
+    papers:
+      - "Selective Vision is the Challenge for Visual Reasoning"
+      - "Do LLMs Have Distinct and Consistent Personality? TRAIT"
+      - "When AI Co-Scientists Fail"
+      - "VisEscape"
+      - "Subtle Risks, Critical Failures"
+      - "InfoCausalQA"
+      - "Explain with Visual Keypoints Like a Real Mentor! A Benchmark for Multimodal Solution Explanation"
+      - "Redefining Evaluation Standards"
+      - "What Users Leave Unsaid"
+      - "Do MLLMs Capture How Interfaces Guide User Behavior? A Benchmark for Multimodal UI/UX Design Understanding"
+      - "Judging What We Cannot Solve"
+      - "vla-eval"
+      - "Mind the Motions"
+      - "Same Trajectory, Contradictory Rewards"
+      - "CostNav"
+      - "What MLLMs Learn about When they Learn about Multimodal Reasoning"
+      - "Soohak"
+      - "HumanoidToolBench"
+  - id: privacy
+    label: Unlearning and watermarks
+    area: human
+    keywords: ["Unlearning", "Privacy", "Watermark"]
+    papers:
+      - "SEAL"
+      - "DUSK"
+  - id: instructions
+    label: Instruction following
+    area: human
+    keywords: ["Instruction Following"]
+    papers:
+      - "STAGE"
+      - "Instruction Following with Composable Constraints"
+
+projects:
+  - kind: grants
+    partner: NRF
+    logo: NRF.png
+    title: Multimodal Action Agent Active Learning
+    topics: [active-learning, llm-agents, embodied]
+  - kind: grants
+    partner: NRF
+    logo: NRF.png
+    title: Multimodal RLHF for Learning Support
+    topics: [preference, education, rl]
+  - kind: grants
+    partner: NRF
+    logo: NRF.png
+    title: VLM-Based Adaptive Long-Horizon Planning for Multi-Humanoid Collaboration
+    topics: [humanoids, embodied]
+  - kind: grants
+    partner: IITP
+    logo: IITP.png
+    title: Multi-Humanoid Autonomous Collaboration
+    topics: [humanoids, robot-learning]
+  - kind: grants
+    partner: IITP
+    logo: IITP.png
+    title: Physical AI World Foundation Model
+    topics: [world-models, vla, robot-learning]
+  - kind: grants
+    partner: IITP
+    logo: IITP.png
+    title: ADPO Combat Planning Model
+    topics: [llm-agents, simulation]
+  - kind: grants
+    partner: KEIT
+    logo: keit.png
+    title: Large Action Model Digital Twin Operation
+    topics: [simulation, vla]
+  - kind: industry
+    partner: SK Telecom
+    logo: skt.png
+    title: Proprietary AI Foundation Model
+    topics: [korean, pretraining]
+  - kind: industry
+    partner: SK Hynix
+    logo: SK_Hynix.png
+    title: Procedure Violation Detection
+    topics: [industrial, video]
+  - kind: industry
+    partner: POSCO DX
+    logo: poscodx.png
+    title: Industrial Anomaly Detection
+    topics: [industrial, real-time]
+  - kind: industry
+    partner: Google Research
+    logo: google_research.png
+    title: Embodied Commonsense Reasoning
+    topics: [commonsense, embodied]
+  - kind: industry
+    partner: Hyundai
+    logo: hyundai.png
+    title: Vehicle Control Agent
+    topics: [llm-agents]
