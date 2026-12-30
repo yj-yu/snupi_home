@@ -41,12 +41,13 @@ function makeKit(color, env) {
     group(x = 0, y = 0, z = 0, to = root) { const g = new T.Group(); g.position.set(x, y, z); to.add(g); return g; },
     // A round stage with a lit edge that every scene stands on.
     plinth(r = 0.92) {
-      kit.add(new T.CylinderGeometry(r, r * 0.95, 0.07, 72), kit.navy, 0, FLOOR - 0.035, 0);
+      kit.add(new T.CylinderGeometry(r, r * 0.95, 0.07, 72), kit.stage, 0, FLOOR - 0.035, 0);
       const ring = kit.add(new T.TorusGeometry(r, 0.012, 10, 96), kit.light(hue, 1.8), 0, FLOOR - 0.004, 0);
       ring.rotation.x = Math.PI / 2; ring.castShadow = false;
     }
   };
-  kit.shell = kit.paint('#eef2fb'); kit.navy = kit.paint('#22335f', { roughness: 0.5 }); kit.dark = kit.paint('#101b3a', { roughness: 0.18, metalness: 0.3 });
+  // The page is white, so white parts carry a little blue and thin lines are ink.
+  kit.shell = kit.paint('#dfe6f5'); kit.ink = kit.light('#3a5190', 1); kit.stage = kit.paint(hue.clone().lerp(new T.Color('#eef2fb'), 0.72), { roughness: 0.6 }); kit.navy = kit.paint('#22335f', { roughness: 0.5 }); kit.dark = kit.paint('#101b3a', { roughness: 0.18, metalness: 0.3 });
   kit.tint = kit.paint(hue); kit.soft = kit.paint(hue.clone().lerp(new T.Color('#fff'), 0.45)); kit.glow = kit.light(hue);
   return kit;
 }
@@ -160,7 +161,7 @@ const scenes = {
       rod(k.add(rung, base[q], 0, 0, 0, helix), a, m); rod(k.add(rung, base[q ^ 1], 0, 0, 0, helix), m, b);
     }
     const solids = [new T.IcosahedronGeometry(0.085), new T.OctahedronGeometry(0.08), new T.DodecahedronGeometry(0.078)].map((g, i) => {
-      const m = k.add(g, k.paint(['#ffd166', '#63d8ea', '#eef2fb'][i], { flatShading: true, roughness: 0.25 })); m.castShadow = true; return m;
+      const m = k.add(g, k.paint(['#ffd166', '#63d8ea', '#a898ff'][i], { flatShading: true, roughness: 0.25 })); m.castShadow = true; return m;
     });
     return t => {
       const p = geo.attributes.position, col = geo.attributes.color, w = t * 0.55;
@@ -205,7 +206,7 @@ const scenes = {
     for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, a = u * SPAN; p.setXYZ(i, Math.sin(a) * R, p.getY(i) * 0.5 + (u - 0.5) * 0.34, Math.cos(a) * R); }
     g.computeVertexNormals(); k.add(g, skin, 0, 0, 0, film); film.rotation.set(0.14, 0, 0.1);
     const BARS = 61, bars = new T.InstancedMesh(new T.CylinderGeometry(0.03, 0.03, 1, 14), k.paint('#fff'), BARS), m = new T.Matrix4(), at = [], c = new T.Color(); bars.castShadow = true;
-    for (let i = 0; i < BARS; i++) { const r = Math.sqrt(i / BARS) * 0.5, a = i * 2.39996; at.push([Math.cos(a) * r, Math.sin(a) * r, r]); bars.setColorAt(i, c.set(hue).lerp(new T.Color('#fff'), clamp(0.85 - r * 1.7))); }
+    for (let i = 0; i < BARS; i++) { const r = Math.sqrt(i / BARS) * 0.5, a = i * 2.39996; at.push([Math.cos(a) * r, Math.sin(a) * r, r]); bars.setColorAt(i, c.set(hue).lerp(new T.Color('#fff'), clamp(0.6 - r * 1.3))); }
     k.root.add(bars);
     return t => {
       film.rotation.y = t * 0.28;
@@ -233,7 +234,7 @@ const scenes = {
     const words = new T.Mesh(g, new T.MeshBasicMaterial({ map: sheet, alphaTest: 0.35, vertexColors: true, toneMapped: false })); ball.add(words);
     const arcs = [[8, 61], [30, 97], [52, 118], [75, 22], [104, 43], [66, 131], [14, 88]].map(([a, b], i) => {
       const p = dir[a], q = dir[b], far = p.distanceTo(q), curve = new T.CubicBezierCurve3(p.clone().multiplyScalar(R), p.clone().multiplyScalar(R + 0.12 + far * 0.24), q.clone().multiplyScalar(R + 0.12 + far * 0.24), q.clone().multiplyScalar(R));
-      const line = k.add(new T.TubeGeometry(curve, 48, 0.0065, 8), k.light(k.hue, 0.9), 0, 0, 0, ball), dot = k.add(new T.SphereGeometry(0.026, 16, 12), k.light('#fff', 2), 0, 0, 0, ball); line.castShadow = dot.castShadow = false;
+      const line = k.add(new T.TubeGeometry(curve, 48, 0.0065, 8), k.light(k.hue, 0.9), 0, 0, 0, ball), dot = k.add(new T.SphereGeometry(0.026, 16, 12), k.light(k.hue, 1.5), 0, 0, 0, ball); line.castShadow = dot.castShadow = false;
       return { curve, dot, i };
     });
     const ring = k.add(new T.TorusGeometry(0.93, 0.008, 8, 120), k.glow); ring.rotation.set(1.25, 0.28, 0); ring.castShadow = false;
@@ -292,8 +293,8 @@ const scenes = {
     k.add(new T.SphereGeometry(0.07, 28, 20), gold, 0, top + 0.02, 0);
     const beam = k.group(0, top, 0); const bar = k.add(capsule(0.027, 1.16), gold, 0, 0, 0, beam); bar.rotation.z = Math.PI / 2;
     const cord = new T.CylinderGeometry(0.006, 0.006, 1, 6), sides = [-1, 1].map(s => {
-      const pan = k.group(s * 0.6, 0, 0); k.add(new T.SphereGeometry(0.036, 18, 14), k.shell, 0, 0, 0, pan);
-      [0, 1, 2].forEach(i => { const a = i / 3 * TAU + 0.5; rod(k.add(cord, k.shell, 0, 0, 0, pan), v3(0, 0, 0), v3(Math.cos(a) * 0.235, -0.6, Math.sin(a) * 0.235)); });
+      const pan = k.group(s * 0.6, 0, 0), line = k.paint('#7183b0'); k.add(new T.SphereGeometry(0.036, 18, 14), k.shell, 0, 0, 0, pan);
+      [0, 1, 2].forEach(i => { const a = i / 3 * TAU + 0.5; rod(k.add(cord, line, 0, 0, 0, pan), v3(0, 0, 0), v3(Math.cos(a) * 0.235, -0.6, Math.sin(a) * 0.235)); });
       const dish = [[0, -0.07], [0.12, -0.062], [0.21, -0.03], [0.25, 0.012], [0.238, 0.012], [0.2, -0.018], [0.11, -0.045], [0, -0.052]].map(([x, y]) => new T.Vector2(x, y)); k.add(new T.LatheGeometry(dish, 48), gold, 0, -0.6, 0, pan);
       // An answer is a small page of text lines.
       const mat = k.paint('#f4f7ff', { emissive: k.hue, emissiveIntensity: 0 }), page = k.add(box(0.25, 0.32, 0.035, 0.03), mat, 0, -0.45, 0, pan), ink = k.paint(s < 0 ? '#8fa2cc' : k.hue);
@@ -344,7 +345,7 @@ const scenes = {
         const w = smooth(d.wait * 0.45, 0.55 + d.wait * 0.45, made), o = 1 - w, j = o * 0.05, q = 0.75 + 0.25 * w;
         const nx = d.n[0] + Math.sin(t * 1.7 + d.f) * j, ny = d.n[1] + Math.sin(t * 2.1 + d.f * 2) * j, nz = d.n[2] + Math.cos(t * 1.9 + d.f) * j;
         m.makeScale(q, q, q); m.setPosition(x * w + nx * o, y * w + ny * o, z * w + nz * o); beads.setMatrixAt(i, m);
-        if (tint) beads.setColorAt(i, c.copy(deep).lerp(k.hue, clamp(w * 1.6 + d.wait * 0.3)).lerp(white, clamp(w * 1.5 - 0.8) * (0.55 + 0.35 * d.u)));
+        if (tint) beads.setColorAt(i, c.copy(deep).lerp(k.hue, clamp(w * 1.6 + d.wait * 0.3)).lerp(white, clamp(w * 1.5 - 0.8) * (0.12 + 0.3 * d.u)));
       });
       beads.instanceMatrix.needsUpdate = true; if (tint) beads.instanceColor.needsUpdate = true;
     };
@@ -358,8 +359,8 @@ const scenes = {
     const eye = k.group(0, 0.36, -0.3), ball = k.add(new T.SphereGeometry(0.25, 48, 32), k.paint('#f8faff', { roughness: 0.12 }), 0, 0, 0, eye);
     k.add(new T.SphereGeometry(0.2525, 48, 16, 0, TAU, 0, 0.56), k.tint, 0, 0, 0, eye).rotation.x = Math.PI / 2; k.add(new T.SphereGeometry(0.2555, 40, 12, 0, TAU, 0, 0.3), k.dark, 0, 0, 0, eye).rotation.x = Math.PI / 2;
     k.add(new T.SphereGeometry(0.026, 14, 10), k.light('#fff', 2), 0.055, 0.075, 0.235, eye); const orbit = k.add(new T.TorusGeometry(0.34, 0.008, 8, 90), k.glow, 0, 0.36, -0.3); orbit.castShadow = false; ball.castShadow = true;
-    const beam = k.add(new T.CylinderGeometry(0.035, 0.2, 1, 40, 1, true), new T.MeshBasicMaterial({ color: k.hue, transparent: true, opacity: 0.17, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending })); beam.receiveShadow = false;
-    const frame = k.group(), corner = k.light('#fff', 1.5), bar = new T.CylinderGeometry(0.0085, 0.0085, 1, 8);
+    const beam = k.add(new T.CylinderGeometry(0.035, 0.2, 1, 40, 1, true), new T.MeshBasicMaterial({ color: k.hue, transparent: true, opacity: 0.24, side: T.DoubleSide, depthWrite: false })); beam.receiveShadow = false;
+    const frame = k.group(), corner = k.ink, bar = new T.CylinderGeometry(0.0085, 0.0085, 1, 8);
     [-1, 1].forEach(x => [-1, 1].forEach(y => [-1, 1].forEach(z => { const o = v3(x, y, z).multiplyScalar(0.5); [v3(-x, 0, 0), v3(0, -y, 0), v3(0, 0, -z)].forEach(d => { const b = k.add(bar, corner, 0, 0, 0, frame); rod(b, o, o.clone().addScaledVector(d, 0.27)); b.castShadow = false; }); })));
     const order = [0, 2, 1, 5, 3, 4], look = v3(), to = v3();
     return t => {
@@ -385,14 +386,14 @@ const scenes = {
     // A hill with a tower stands at the edge of town.
     const hill = k.add(new T.SphereGeometry(0.27, 32, 16, 0, TAU, 0, Math.PI / 2), lawn, 0.42, FLOOR, -0.42); hill.scale.y = 0.62;
     k.add(new T.CylinderGeometry(0.012, 0.022, 0.24, 14), k.shell, 0.42, FLOOR + 0.28, -0.42); k.add(new T.CylinderGeometry(0.04, 0.026, 0.045, 24), k.shell, 0.42, FLOOR + 0.39, -0.42); k.add(new T.CylinderGeometry(0.003, 0.008, 0.16, 8), k.glow, 0.42, FLOOR + 0.49, -0.42);
-    const CARS = 34, cars = new T.InstancedMesh(new T.BoxGeometry(0.032, 0.016, 0.016), k.light('#ffe6b0', 1.7), CARS), m4 = new T.Matrix4(), q0 = new T.Quaternion(), q1 = new T.Quaternion().setFromAxisAngle(UP, Math.PI / 2), one = v3(1, 1, 1), lanes = [];
+    const CARS = 34, cars = new T.InstancedMesh(new T.BoxGeometry(0.032, 0.016, 0.016), k.light('#ffb52e', 1.3), CARS), m4 = new T.Matrix4(), q0 = new T.Quaternion(), q1 = new T.Quaternion().setFromAxisAngle(UP, Math.PI / 2), one = v3(1, 1, 1), lanes = [];
     for (let i = 0; i < CARS; i++) lanes.push({ x: i % 2, line: (Math.floor(rnd() * 6) - 2.5) * road, way: rnd() > 0.5 ? 1 : -1, off: rnd() * 2, v: 0.09 + rnd() * 0.08 });
     k.root.add(cars);
-    const sun = k.add(new T.SphereGeometry(0.06, 24, 18), k.light('#ffd987', 2.2)), moon = k.add(new T.SphereGeometry(0.045, 24, 18), k.light('#dfe8ff', 1.3)); sun.castShadow = moon.castShadow = false;
+    const sun = k.add(new T.SphereGeometry(0.06, 24, 18), k.light('#ffc04a', 1.4)), moon = k.add(new T.SphereGeometry(0.045, 24, 18), k.light('#9db2de', 1)); sun.castShadow = moon.castShadow = false;
     // The chart: one past, eleven futures that drift apart.
     const past = [], z = -0.72, wob = x => 0.1 * Math.sin(x * 6.1) + 0.05 * Math.sin(x * 13 + 1); for (let i = 0; i <= 30; i++) { const x = -0.85 + i / 30 * 0.75; past.push(v3(x, 0.22 + wob(x), z)); }
     const tube = (pts, r, mat) => { const m = k.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, r, 8), mat); m.castShadow = false; m.receiveShadow = false; return m; };
-    tube(past, 0.011, k.light('#fff', 1.1)); const now = past[30], knot = k.add(new T.SphereGeometry(0.03, 20, 14), k.light('#fff', 2), now.x, now.y, now.z); knot.castShadow = false;
+    tube(past, 0.011, k.ink); const now = past[30], knot = k.add(new T.SphereGeometry(0.03, 20, 14), k.ink, now.x, now.y, now.z); knot.castShadow = false;
     const futures = []; for (let i = 0; i < 11; i++) { const s = (i - 5) / 5, pts = []; for (let j = 0; j <= 20; j++) { const u = j / 20; pts.push(v3(now.x + u * 0.95, now.y + u * 0.14 + s * 0.36 * Math.pow(u, 1.25) + 0.035 * Math.sin(u * 9 + i * 1.7) * u, z)); } futures.push(tube(pts, i === 5 ? 0.01 : 0.0055, k.light(k.hue, i === 5 ? 2 : 1.1 - Math.abs(s) * 0.7))); }
     const count = futures[0].geometry.index.count;
     return t => {
