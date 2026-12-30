@@ -22,7 +22,7 @@
   var base = root.dataset.base || '';
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var family = getComputedStyle(root).fontFamily;
-  var INK = '#152746', NIGHT = '#0c1734';
+  var INK = '#152746', PAGE = pageColor(); // the canvas is transparent, so the map sits on the page itself
   var turn = { y: 0, x: 0, vy: 0, vx: 0, spin: 0 }, bridges = [];
 
   var areas = [], topics = [], papers = [], projects = [], byId = {};
@@ -31,6 +31,11 @@
   var cam = { x: 0, y: 0, k: 1, free: 0, tx: 0, ty: 0, tk: 1, tfree: 0 };
   var contours = [], fieldDirty = true, ground = 1, glow = null;
   var ready = false, inView = false, frame = 0, last = 0, userZoom = false;
+
+  function pageColor() {
+    for (var e = root; e; e = e.parentElement) { var c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/, 0\)$/.test(c)) return c; }
+    return '#fff';
+  }
 
   /* ---------- data ---------- */
 
@@ -101,7 +106,7 @@
       }).filter(function (o) { return o.n > 0; }).sort(function (a, b) { return b.n / Math.sqrt(b.t.papers.length) - a.n / Math.sqrt(a.t.papers.length); });
     });
     areas = found.map(function (mine, i) {
-      var a = node('area', { color: HUES[i % HUES.length], topics: [], papers: mine, links: [] });
+      var a = node('area', { color: HUES[i % HUES.length], glow: BRIGHT[i % HUES.length], topics: [], papers: mine, links: [] });
       mine.forEach(function (p) { p.area = a; p.color = a.color; });
       return a;
     });
@@ -114,7 +119,7 @@
       t.area.topics.push(t);
     });
     starting.forEach(function (s, i) {
-      var mine = papers.filter(function (p) { return p.start === s; }), a = node('area', { color: HUES[(found.length + i) % HUES.length], topics: topics.filter(function (t) { return t.home === s; }), papers: mine, links: [], start: s });
+      var mine = papers.filter(function (p) { return p.start === s; }), a = node('area', { color: HUES[(found.length + i) % HUES.length], glow: BRIGHT[(found.length + i) % HUES.length], topics: topics.filter(function (t) { return t.home === s; }), papers: mine, links: [], start: s });
       mine.forEach(function (p) { p.area = a; p.color = a.color; });
       a.topics.forEach(function (t) { t.area = a; t.color = a.color; t.core = t.papers.length; });
       areas.push(a);
@@ -171,7 +176,10 @@
   // Groups papers so that links inside groups are stronger than chance would give
   // (modularity). Tries several orders with a fixed random seed and keeps the best,
   // so everybody sees the same clusters. FINE above 1 gives more, smaller clusters.
-  var FINE = 1.3, HUES = ['#62b0ff', '#ffd166', '#ff8f5e', '#5fe3b0', '#ff9aa8', '#63d8ea', '#a898ff', '#f58bd6', '#c9e265', '#a9c4e6'];
+  var FINE = 1.3, 
+    // Deep tones for words, their bright partners for light and the 3D scenes.
+    HUES = ['#1f62d0', '#946200', '#c4461a', '#0b7d58', '#c0345a', '#0a7690', '#6448d0', '#ab2f8c', '#5a7410', '#4a6288'],
+    BRIGHT = ['#3f8dff', '#ffbf2e', '#ff7d47', '#2ecb94', '#ff7c92', '#30bfda', '#8d78ff', '#f069c6', '#9fcb2b', '#8cabd6'];
   function cluster() {
     var n = papers.length, S = [], deg = new Float64Array(n), all = 0, best = null, seed = 7, i, j;
     var size = papers.map(function (p) { return Math.sqrt(p.topics.reduce(function (s, t) { return s + (t.broad ? 0.0225 : 1) / Math.sqrt(t.papers.length); }, 0)) || 1; });
@@ -685,22 +693,29 @@
   function draw(now) {
     var zoomText = Math.pow(cam.k, 0.8);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.globalAlpha = 1; ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
     areas.forEach(place); topics.forEach(place); papers.forEach(place); projects.forEach(place);
 
     ctx.save();
     ctx.translate(cam.free / 2, H / 2); ctx.scale(cam.k, cam.k); ctx.translate(-cam.x, -cam.y);
-    ctx.globalCompositeOperation = 'lighter';
     areas.forEach(function (a) {
       var on = a.papers.reduce(function (n, p) { return n + p.w; }, 0) / (a.papers.length || 1) * cam.g * (sel ? 1 : 0.35 + 0.65 * a.a);
-      stamp(a.color, a.x, a.y, a.R * 3.6, 0.2 * on);
+      stamp(a.glow, a.x, a.y, a.R * 3.4, 0.26 * on);
     });
     contours.forEach(function (c) {
       var on = cam.g * (sel ? 0.8 : 0.35 + 0.65 * c.area.a);
       ctx.strokeStyle = c.color; ctx.lineWidth = 0.9 / cam.k;
-      c.paths.forEach(function (p, i) { ctx.globalAlpha = (0.1 + i * 0.025) * on; ctx.stroke(p); });
+      c.paths.forEach(function (p, i) { ctx.globalAlpha = (0.15 + i * 0.03) * on; ctx.stroke(p); });
     });
     ctx.restore();
+    // The land fades out before the edge, so the map has no frame.
+    var rim = tall ? 26 : 90;
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out';
+    [[0, 0, rim, 0], [W, 0, W - rim, 0], [0, 0, 0, rim], [0, H, 0, H - rim]].forEach(function (q) {
+      var g = ctx.createLinearGradient(q[0], q[1], q[2], q[3]); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(Math.min(q[0], q[2]), Math.min(q[1], q[3]), q[1] === q[3] ? rim : W, q[0] === q[2] ? rim : H);
+    });
+    ctx.globalCompositeOperation = 'source-over';
 
     ctx.lineCap = 'round';
     bridges.forEach(function (l) {
@@ -745,8 +760,8 @@
       if (t.a * born < 0.01 || px < 1.5) return;
       setFont(px, weightFor(t.n) === 700 || t.b > 0.5 ? 700 : 600);
       t.hw = t.label.length * px * 0.27; t.hh = px * 0.62;
-      ctx.globalAlpha = t.a * born * 0.85; ctx.strokeStyle = NIGHT; ctx.lineWidth = Math.max(3, px * 0.24); ctx.strokeText(t.label, t.sx, t.sy);
-      ctx.globalAlpha = t.a * born * (t === hover || t.b > 0.5 ? 1 : t.n >= 5 ? 0.95 : 0.74); ctx.fillStyle = t.color; ctx.fillText(t.label, t.sx, t.sy);
+      ctx.globalAlpha = t.a * born * 0.85; ctx.strokeStyle = PAGE; ctx.lineWidth = Math.max(3, px * 0.24); ctx.strokeText(t.label, t.sx, t.sy);
+      ctx.globalAlpha = t.a * born * (t === hover || t.b > 0.5 ? 1 : t.n >= 5 ? 1 : 0.86); ctx.fillStyle = t.color; ctx.fillText(t.label, t.sx, t.sy);
       if (t === hover && !t.tb) { var w = ctx.measureText(t.label).width; ctx.fillRect(t.sx - w / 2, t.sy + px * 0.6, w, Math.max(1.5, px * 0.07)); }
     });
 
@@ -764,8 +779,8 @@
       if (on < 0.01) return;
       setFont(px, 700);
       var w = ctx.measureText(a.label).width, room = cam.free - 40; if (w > room) setFont(px * room / w, 700);
-      ctx.globalAlpha = on * 0.9; ctx.strokeStyle = NIGHT; ctx.lineWidth = px * 0.26; ctx.strokeText(a.label, a.sx, a.sy);
-      ctx.globalAlpha = on; ctx.fillStyle = '#fff'; ctx.fillText(a.label, a.sx, a.sy);
+      ctx.globalAlpha = on * 0.9; ctx.strokeStyle = PAGE; ctx.lineWidth = px * 0.26; ctx.strokeText(a.label, a.sx, a.sy);
+      ctx.globalAlpha = on; ctx.fillStyle = INK; ctx.fillText(a.label, a.sx, a.sy);
     });
     ctx.globalAlpha = 1;
   }
@@ -777,7 +792,7 @@
     if (!root.dataset.scenes) return;
     import(root.dataset.scenes).then(function (m) {
       var big = Math.round(Math.min(1100, Math.min(W, H * 0.62) * dpr)), cell = Math.round(Math.min(420, Math.max.apply(null, areas.map(function (a) { return a.R; })) * 2.3 * dpr));
-      solid = m.create(areas.map(function (a) { return a.scene ? a.scene.id : 'gem'; }), areas.map(function (a) { return a.color; }), cell, big);
+      solid = m.create(areas.map(function (a) { return a.scene ? a.scene.id : 'gem'; }), areas.map(function (a) { return a.glow; }), cell, big);
       wake();
     }).catch(function (e) { console.warn('Research map without 3D scenes:', e); }); // no WebGL: stars and words still work
   }
@@ -802,6 +817,8 @@
       size += (full - size) * open; size *= 0.7 + 0.3 * ease(a.m);
       var x = (a.x - cam.x) * cam.k + cam.free / 2, y = (a.y - cam.y) * cam.k + H / 2;
       x += (cam.free / 2 - x) * open; y += (H / 2 + 14 - y) * open;
+      // A soft shadow under the stage it stands on.
+      ctx.save(); ctx.translate(x, y + size * 0.37); ctx.scale(1, 0.3); stamp('#4a62a0', 0, 0, size * 0.52, 0.34 * on * ease(a.m)); ctx.restore();
       ctx.globalAlpha = on * ease(a.m); ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(solid.canvas, sq[0], sq[1], sq[2], sq[2], x - size / 2, y - size / 2, size, size);
     });
@@ -811,15 +828,13 @@
     var far = 0.78 + 0.34 * p.vz, r = p.r * Math.min(2, Math.pow(cam.k, 0.7)) * far * (p === hover ? 1.7 : 1) * Math.min(1, 0.4 + p.w);
     var a = p.a * (1 - p.c) * Math.min(1, p.w * 3) * (0.72 + 0.28 * p.vz);
     p.hw = p.hh = Math.max(tall ? 10 : 7, r + 3);
-    ctx.globalCompositeOperation = 'lighter';
-    stamp(p.color, p.sx, p.sy, r * 4.6, a * 0.75);
-    ctx.globalCompositeOperation = 'source-over';
+    stamp(p.area.glow, p.sx, p.sy, r * 4.6, a * 0.8);
     ctx.globalAlpha = a; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, 7); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.globalAlpha = a * 0.85; ctx.beginPath(); ctx.arc(p.sx, p.sy, r * 0.5, 0, 7); ctx.fill();
     if (p.start) { ctx.globalAlpha = a * 0.9; ctx.strokeStyle = p.color; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(p.sx, p.sy, r * 2.3, 0, 7); ctx.stroke(); }
     if (p.mark) {
       var l = r * (calm ? 3.4 : 3.2 + 0.5 * Math.sin(now / 700 + p.phase)), t = r * 0.42;
-      ctx.globalAlpha = a; ctx.beginPath();
+      ctx.globalAlpha = a; ctx.fillStyle = p.color; ctx.beginPath();
       [[0, -l], [t, -t], [l, 0], [t, t], [0, l], [-t, t], [-l, 0], [-t, -t]].forEach(function (q, i) { ctx[i ? 'lineTo' : 'moveTo'](p.sx + q[0], p.sy + q[1]); });
       ctx.closePath(); ctx.fill();
     }
@@ -832,7 +847,7 @@
     var shade = n.orb && n !== hover ? Math.max(0, 0.36 - 0.44 * n.vz) * c : 0;
     ctx.globalAlpha = n.a * Math.min(1, c * 2);
     ctx.save();
-    ctx.shadowColor = n === hover ? n.color : 'rgba(2,7,24,.55)'; ctx.shadowBlur = (n === hover ? 22 : 12) * dpr; ctx.shadowOffsetY = 4 * dpr;
+    ctx.shadowColor = n === hover ? n.color : 'rgba(40,62,112,.28)'; ctx.shadowBlur = (n === hover ? 22 : 12) * dpr; ctx.shadowOffsetY = 4 * dpr;
     ctx.fillStyle = '#fff'; rounded(x, y, w, h, r); ctx.fill();
     ctx.restore();
     ctx.strokeStyle = n.color; ctx.lineWidth = n === hover ? 3 : 1.5; rounded(x, y, w, h, r); ctx.stroke();
@@ -845,7 +860,7 @@
       ctx.drawImage(img, n.sx - img.naturalWidth * s / 2, y + pad + (ih - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
     }
     caption(n, x, y, w, h, c);
-    if (shade > 0.01) { ctx.globalAlpha = n.a * shade; ctx.fillStyle = NIGHT; rounded(x - 1, y - 1, w + 2, h + 2, r); ctx.fill(); }
+    if (shade > 0.01) { ctx.globalAlpha = n.a * shade; ctx.fillStyle = PAGE; rounded(x - 1, y - 1, w + 2, h + 2, r); ctx.fill(); }
   }
   function caption(n, x, y, w, h, c) {
     ctx.globalAlpha = n.a * c;
