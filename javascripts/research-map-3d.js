@@ -3,8 +3,8 @@
  *
  * Everything is modelled here in code. The scenes are original illustrations of what
  * the papers are about, not figures or assets taken from them. research-map.js loads
- * this file when the map is near the screen, asks for one frame at a time, and copies
- * the result into its own canvas. _data/research_map.yml says which topics a scene
+ * this file when the map is near the screen. Each scene is posed now and then and kept in
+ * a texture on the GPU; compose() then draws all scenes, stars and lines in five calls. _data/research_map.yml says which topics a scene
  * belongs to and holds its caption.
  *
  * A scene is a function (kit) that adds meshes to kit.root, about one unit in radius
@@ -31,8 +31,9 @@ function makeKit(color, env) {
   const rim = new T.DirectionalLight(hue, 2.4); rim.position.set(2.5, 1.2, -2.6);
   scene.add(sun, rim);
 
+  sun.shadow.autoUpdate = false;
   const kit = {
-    scene, root, hue, color,
+    scene, root, sun, hue, color,
     paint(c, o) { return new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.38, metalness: 0.05 }, o)); },
     light(c, k = 1.6) { return new T.MeshStandardMaterial({ color: '#000', emissive: c, emissiveIntensity: k, roughness: 1 }); },
     add(geo, mat, x = 0, y = 0, z = 0, to = root) {
@@ -319,7 +320,7 @@ const scenes = {
   // Noise settles, step by step, into a dancer, who moves and then dissolves again.
   diffusion(k) {
     k.plinth();
-    const N = 2100, rnd = dice(11), beads = new T.InstancedMesh(new T.IcosahedronGeometry(0.0182, 1), k.paint('#fff', { roughness: 0.3 }), N), m = new T.Matrix4(), c = new T.Color(), white = new T.Color('#fff'), deep = new T.Color('#5a49d6');
+    const N = 2100, rnd = dice(11), fine = new T.IcosahedronGeometry(0.0182, 1), plain = new T.IcosahedronGeometry(0.0194, 0), beads = new T.InstancedMesh(plain, k.paint('#fff', { roughness: 0.3 }), N), m = new T.Matrix4(), c = new T.Color(), white = new T.Color('#fff'), deep = new T.Color('#5a49d6');
     beads.castShadow = true; beads.frustumCulled = false; k.root.add(beads);
     // Bones as [from, to, radius at each end, share of the beads].
     const bones = [['hip', 'chest', 0.105, 0.135, 24], ['chest', 'neck', 0.12, 0.05, 8], ['neck', 'head', 0.055, 0.06, 3], ['head', 'crown', 0.105, 0.1, 13], ['hipL', 'kneeL', 0.082, 0.058, 11], ['kneeL', 'footL', 0.056, 0.036, 9], ['hipR', 'kneeR', 0.082, 0.058, 11], ['kneeR', 'footR', 0.056, 0.036, 9], ['armL', 'elbowL', 0.046, 0.038, 6], ['elbowL', 'handL', 0.037, 0.028, 6], ['armR', 'elbowR', 0.046, 0.038, 6], ['elbowR', 'handR', 0.037, 0.028, 6]];
@@ -336,6 +337,7 @@ const scenes = {
     }
     let last = -1;
     return t => {
+      beads.geometry = k.fine ? fine : plain; // small beads need few triangles
       const u = t % 13, made = u < 9.8 ? smooth(0.6, 4.6, u) : 1 - smooth(9.8, 12.2, u), at = pose(t), tint = Math.abs(made - last) > 0.002; last = made;
       dots.forEach((d, i) => {
         const b = at[d.b], cap = d.u < 0.12 ? Math.sqrt(1 - Math.pow(1 - d.u / 0.12, 2)) : d.u > 0.88 ? Math.sqrt(1 - Math.pow((d.u - 0.88) / 0.12, 2)) : 1, r = (b.r0 + (b.r1 - b.r0) * d.u) * cap, e = r * Math.cos(d.a), f = r * Math.sin(d.a);
@@ -416,30 +418,123 @@ const scenes = {
  * create(cell, big): one drawing surface split into small squares of `cell` pixels for
  * the overview and one square of `big` pixels for the open cluster.
  */
-export function create(names, colors, cell, big) {
+// One drawing call for all stars, one for all lines, one per scene. Colours are premultiplied.
+const QUAD = `#version 300 es
+precision highp float; uniform vec2 view; const vec2 q[4] = vec2[](vec2(-1,-1), vec2(1,-1), vec2(-1,1), vec2(1,1));
+vec4 at(vec2 p) { return vec4(p.x / view.x * 2. - 1., 1. - p.y / view.y * 2., 0, 1); }
+`;
+const STAR = [QUAD + `layout(location=0) in vec4 a; layout(location=1) in vec4 b; layout(location=2) in vec4 c; layout(location=3) in vec4 d;
+out vec2 p; flat out vec4 A, B, C, D;
+void main() { p = q[gl_VertexID] * (max(max(c.w, a.w), a.z * 2.6) + 1.); A = a; B = b; C = c; D = d; gl_Position = at(a.xy + p); }`, `#version 300 es
+precision highp float; in vec2 p; flat in vec4 A, B, C, D; uniform float ratio; out vec4 o;
+void put(vec3 c, float a) { o = vec4(c * a, a) + o * (1. - a); }
+float edge(float v) { return clamp(v * ratio + .5, 0., 1.); }
+void main() {
+  float l = length(p), t = l / C.w, r = A.z; o = vec4(0);
+  float g = t < .18 ? mix(1., .533, t / .18) : t < .5 ? mix(.533, .133, (t - .18) / .32) : max(0., .133 * (1. - t) / .5);
+  put(C.rgb, g * D.x); put(B.rgb, B.a * edge(r - l)); put(vec3(1), B.a * D.z * edge(r * .5 - l));
+  put(B.rgb, B.a * D.y * edge(.55 - abs(l - r * 2.3)));
+  if (A.w > 0.) { vec2 s = abs(p); if (s.y > s.x) s = s.yx; float w = r * .42; put(B.rgb, B.a * edge(-dot(s - vec2(A.w, 0), normalize(vec2(w, A.w - w))))); }
+}`];
+const LINE = [QUAD + `layout(location=0) in vec4 a; layout(location=1) in vec4 b; uniform float wide; out float s; flat out vec4 C;
+void main() { vec2 k = q[gl_VertexID], d = normalize(a.zw - a.xy + 1e-4); s = k.y * (wide * .5 + 1.); C = b; gl_Position = at(mix(a.xy, a.zw, k.x * .5 + .5) + vec2(-d.y, d.x) * s); }`, `#version 300 es
+precision highp float; in float s; flat in vec4 C; uniform float ratio, wide; out vec4 o;
+void main() { float a = C.a * clamp((wide * .5 - abs(s)) * ratio + .5, 0., 1.); o = vec4(C.rgb * a, a); }`];
+const SCENE = [QUAD + `uniform vec4 spot, part; out vec2 u, e;
+void main() { vec2 k = q[gl_VertexID]; e = k; u = part.xy + part.zw * (k * vec2(.5, -.5) + .5); gl_Position = at(spot.xy + k * spot.z); }`, `#version 300 es
+precision highp float; in vec2 u, e; uniform sampler2D map; uniform vec4 spot; out vec4 o;
+void main() {
+  // A soft shadow under the stage, then the scene over it.
+  float t = length((e - vec2(0, .74)) / vec2(1.04, .312)), g = .34 * (t < .18 ? mix(1., .533, t / .18) : t < .5 ? mix(.533, .133, (t - .18) / .32) : max(0., .133 * (1. - t) / .5));
+  vec4 c = texture(map, u); o = (c + vec4(vec3(.29, .384, .627) * g, g) * (1. - c.a)) * spot.w;
+}`];
+
+export function create(names, colors, cell, big, changed) {
   const cols = Math.max(1, Math.min(names.length, Math.max(4, Math.floor(big / cell)))), rows = Math.ceil(names.length / cols);
-  const gl = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
-  const W = Math.max(cols * cell, big), H = rows * cell + big;
-  gl.setPixelRatio(1); gl.setSize(W, H, false); gl.setClearColor(0, 0); gl.autoClear = false; gl.setScissorTest(true);
+  const gl = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' }), g = gl.getContext();
+  gl.setPixelRatio(1); gl.setClearColor(0, 0); gl.autoClear = false;
   gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = 1.02; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap;
-  const pm = new T.PMREMGenerator(gl); gl.setScissorTest(false); const env = pm.fromScene(new T.RoomEnvironment(), 0.04).texture; gl.setScissorTest(true); pm.dispose();
+  const light = () => { const pm = new T.PMREMGenerator(gl), e = pm.fromScene(new T.RoomEnvironment(), 0.04).texture; pm.dispose(); return e; };
+  let env = light();
   const camera = new T.PerspectiveCamera(24, 1, 1, 12), made = [];
   camera.position.set(0, 1.0, 5.3); camera.lookAt(0, -0.08, 0);
-  function get(i) {
-    if (!made[i]) { const k = makeKit(colors[i], env); made[i] = { k, tick: (scenes[names[i]] || scenes.gem)(k) }; }
-    return made[i];
+  const atlasW = Math.max(cols * cell, big), atlasH = rows * cell + big;
+  let W = 1, H = 1, ratio = 1, lost = false, line = Promise.resolve();
+
+  let kit = null; // programs, buffers and the texture that keeps the posed scenes
+  function setup() {
+    const program = pair => {
+      const p = g.createProgram(); [g.VERTEX_SHADER, g.FRAGMENT_SHADER].forEach((kind, i) => { const s = g.createShader(kind); g.shaderSource(s, pair[i]); g.compileShader(s); g.attachShader(p, s); });
+      g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
+      const u = {}; ['view', 'ratio', 'wide', 'spot', 'part', 'map'].forEach(n => { u[n] = g.getUniformLocation(p, n); }); return { p, u };
+    };
+    const flock = vecs => {
+      const vao = g.createVertexArray(), buf = g.createBuffer(); g.bindVertexArray(vao); g.bindBuffer(g.ARRAY_BUFFER, buf);
+      for (let i = 0; i < vecs; i++) { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, 4, g.FLOAT, false, vecs * 16, i * 16); g.vertexAttribDivisor(i, 1); }
+      return { vao, buf, vecs, data: new Float32Array(0) };
+    };
+    const tex = g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, tex);
+    g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA8, atlasW, atlasH);
+    [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(q => g.texParameteri(g.TEXTURE_2D, q[0], q[1]));
+    kit = { star: program(STAR), line: program(LINE), scene: program(SCENE), stars: flock(4), lines: flock(2), none: g.createVertexArray(), tex };
+    g.bindVertexArray(null); gl.resetState();
   }
-  let lost = false; gl.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; }); gl.domElement.addEventListener('webglcontextrestored', () => { lost = false; });
+  setup();
+  // Each scene is built and its shaders compiled in turn, away from the drawing of frames.
+  names.forEach((name, i) => {
+    line = line.then(() => new Promise(go => setTimeout(go, 30))).then(() => {
+      const k = makeKit(colors[i], env), tick = (scenes[name] || scenes.gem)(k); tick(0);
+      return gl.compileAsync(k.scene, camera).then(() => { made[i] = { k, tick, n: 0 }; changed(); });
+    }).catch(e => console.warn('Scene ' + name + ' left out:', e));
+  });
+  gl.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; changed(); });
+  gl.domElement.addEventListener('webglcontextrestored', () => {
+    // Phones drop the graphics of a page in the background: the light is made again, too.
+    setup(); env = light(); made.forEach(s => { s.k.scene.environment = env; s.n = 0; }); lost = false; changed();
+  });
+
+  function place(i, large) { return large ? [0, rows * cell, big] : [i % cols * cell, Math.floor(i / cols) * cell, cell]; }
+  function send(f, count, fill) {
+    const size = f.vecs * 4; if (f.data.length < count * size) f.data = new Float32Array(count * size * 2);
+    fill(f.data); g.bindVertexArray(f.vao); g.bindBuffer(g.ARRAY_BUFFER, f.buf); g.bufferData(g.ARRAY_BUFFER, f.data.subarray(0, count * size), g.DYNAMIC_DRAW);
+    g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, count);
+  }
+  function use(q) { g.useProgram(q.p); g.uniform2f(q.u.view, W, H); g.uniform1f(q.u.ratio, ratio); }
+  function stars(list) {
+    if (!list.length) return;
+    use(kit.star);
+    send(kit.stars, list.length, d => list.forEach((s, i) => { d.set([s.x, s.y, s.r, s.ray, s.c[0], s.c[1], s.c[2], s.a, s.g[0], s.g[1], s.g[2], s.gr, s.ga, s.ring, s.core, 0], i * 16); }));
+  }
   return {
     canvas: gl.domElement, info: gl.info,
     get lost() { return lost; },
     ready: i => !!made[i],
-    // Draw scene i at time t, turned by yaw and pitch; returns its square on the canvas.
+    size(w, h, d) { W = w; H = h; ratio = d; gl.setSize(Math.max(big, Math.round(w * d)), Math.max(big, Math.round(h * d)), false); fit(); },
+    // Pose scene i at time t, turned by yaw and pitch, and keep the picture in the texture.
     draw(i, t, yaw, pitch, large) {
-      const s = get(i), n = large ? big : cell, x = large ? 0 : i % cols * cell, y = large ? rows * cell : Math.floor(i / cols) * cell;
-      s.k.root.rotation.set(pitch, yaw, 0, 'XYZ'); s.k.root.updateMatrixWorld(); s.tick(t);
-      gl.setViewport(x, H - y - n, n, n); gl.setScissor(x, H - y - n, n, n); gl.clear(); gl.render(s.k.scene, camera);
+      const s = made[i], [x, y, n] = place(i, large);
+      s.k.fine = large; s.k.root.rotation.set(pitch, yaw, 0, 'XYZ'); s.k.root.updateMatrixWorld(); s.tick(t);
+      // Shadows move little between two poses, so every second one is enough.
+      s.k.sun.shadow.needsUpdate = s.n++ % 2 === 0;
+      gl.setScissorTest(true); gl.setViewport(0, 0, n, n); gl.setScissor(0, 0, n, n); gl.clear(); gl.render(s.k.scene, camera);
+      gl.state.activeTexture(g.TEXTURE0); gl.state.bindTexture(g.TEXTURE_2D, kit.tex); g.copyTexSubImage2D(g.TEXTURE_2D, 0, x, y, 0, 0, n, n);
     },
-    area(i, large) { return large ? [0, rows * cell, big] : [i % cols * cell, Math.floor(i / cols) * cell, cell]; }
+    // Draw the whole moving layer: lines, stars behind, scenes, stars in front.
+    compose(wires, wide, behind, seats, front) {
+      const cw = gl.domElement.width, ch = gl.domElement.height, pw = Math.round(W * ratio), ph = Math.round(H * ratio);
+      g.bindFramebuffer(g.FRAMEBUFFER, null); [g.SCISSOR_TEST, g.DEPTH_TEST, g.STENCIL_TEST, g.CULL_FACE, g.POLYGON_OFFSET_FILL].forEach(q => g.disable(q));
+      g.colorMask(true, true, true, true); g.depthMask(true); g.clearColor(0, 0, 0, 0); g.viewport(0, 0, cw, ch); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
+      g.viewport(0, ch - ph, pw, ph); g.enable(g.BLEND); g.blendEquation(g.FUNC_ADD); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+      if (wires.length) { use(kit.line); g.uniform1f(kit.line.u.wide, wide); send(kit.lines, wires.length, d => wires.forEach((w, i) => { d.set([w[0], w[1], w[2], w[3], w[4][0], w[4][1], w[4][2], w[5]], i * 8); })); }
+      stars(behind);
+      if (seats.length) {
+        use(kit.scene); g.bindVertexArray(kit.none); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, kit.tex); g.uniform1i(kit.scene.u.map, 0);
+        seats.forEach(q => { const [x, y, n] = place(q.i, q.large); g.uniform4f(kit.scene.u.spot, q.x, q.y, q.size / 2, q.on); g.uniform4f(kit.scene.u.part, (x + 0.5) / atlasW, (y + 0.5) / atlasH, (n - 1) / atlasW, (n - 1) / atlasH); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); });
+      }
+      stars(front);
+      g.bindVertexArray(null); gl.resetState();
+    }
   };
+  // The canvas can be larger than the stage, because a big scene is posed in its corner.
+  function fit() { const c = gl.domElement; c.style.width = c.width / ratio + 'px'; c.style.height = c.height / ratio + 'px'; }
 }
