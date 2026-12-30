@@ -269,6 +269,12 @@
       if (best > 0) a.links.push([from, to]);
       inside.push(to); rest.splice(rest.indexOf(to), 1);
     }
+    // Then a net: every paper also reaches its closest relatives, up to three lines each.
+    var ends = new Map(), pairs = [];
+    function add(p) { ends.set(p, (ends.get(p) || 0) + 1); }
+    a.links.forEach(function (l) { add(l[0]); add(l[1]); });
+    a.papers.forEach(function (p, i) { a.papers.slice(i + 1).forEach(function (q) { var k = kin(p, q); if (k > 0 && !a.links.some(function (l) { return l.indexOf(p) >= 0 && l.indexOf(q) >= 0; })) pairs.push([p, q, k]); }); });
+    pairs.sort(function (x, y) { return y[2] - x[2]; }).forEach(function (l) { if ((ends.get(l[0]) || 0) < 3 && (ends.get(l[1]) || 0) < 3) { a.links.push(l); add(l[0]); add(l[1]); } });
   }
 
   /* ---------- layout ---------- */
@@ -396,6 +402,28 @@
       a.lines.push([from, to]); inside.push(to); rest.splice(rest.indexOf(to), 1);
     }
   }
+  // Words that share papers are joined as well, inside a cluster and across clusters. The
+  // more papers they share, the stronger the line. The weakest ones wait until a word is
+  // pointed at, so that the map stays calm.
+  var webs = [];
+  function wordWebs() {
+    var list = topics.filter(function (t) { return t.box; }), far = new Map();
+    webs = [];
+    list.forEach(function (p, i) {
+      list.slice(i + 1).forEach(function (q) {
+        var n = kinWords(p, q), home = p.area === q.area;
+        if (!n || home && p.area.lines.some(function (l) { return l.indexOf(p) >= 0 && l.indexOf(q) >= 0; })) return;
+        webs.push({ p: p, q: q, n: n, home: home, faint: !home && n < 2, d: Math.hypot(p.x - q.x, p.y - q.y) });
+      });
+    });
+    // Every word keeps at least one line to another cluster, where a paper makes one.
+    webs.sort(function (x, y) { return y.n - x.n || x.d - y.d; }).forEach(function (l) {
+      if (l.home) return;
+      var p = far.get(l.p) || 0, q = far.get(l.q) || 0;
+      if (l.faint && (!p || !q || p < 2 && q < 2)) l.faint = false;
+      if (!l.faint) { far.set(l.p, p + 1); far.set(l.q, q + 1); }
+    });
+  }
   function kinWords(p, q) { return p.papers.filter(function (x) { return q.papers.indexOf(x) >= 0; }).length; }
 
   function layout() {
@@ -435,7 +463,7 @@
       return best;
     }
 
-    if (!mini) areas.forEach(wordStars);
+    if (!mini) { areas.forEach(wordStars); wordWebs(); }
     // Each cluster is a ball of stars: linked papers pull together, all keep a distance.
     areas.forEach(function (a) {
       var n = a.papers.length;
@@ -807,7 +835,7 @@
     contours.forEach(function (c) {
       var on = cam.g * (sel ? 0.8 : 0.35 + 0.65 * c.area.a);
       ctx.strokeStyle = c.color; ctx.lineWidth = 0.9 / cam.k;
-      c.paths.forEach(function (p, i) { ctx.globalAlpha = (0.15 + i * 0.03) * on * (mini ? 0.5 : 0.62); ctx.stroke(p); });
+      c.paths.forEach(function (p, i) { ctx.globalAlpha = (0.15 + i * 0.03) * on * (mini ? 0.5 : 0.42); ctx.stroke(p); });
     });
     ctx.restore();
     // The land fades out before the edge, so the map has no frame.
@@ -840,7 +868,9 @@
     // Threads from the topic or paper in focus to what belongs to it.
     others.forEach(function (o, i) {
       ctx.strokeStyle = focus.kind === 'topic' ? focus.color : o.color; ctx.lineWidth = 1.3;
-      ctx.globalAlpha = 0.6 * Math.min(1, o.a * 1.1) * focus.a; if (ctx.globalAlpha > 0.01) curve(focus, o, i % 2 ? 0.14 : -0.14);
+      // On the open map a word's threads leave from its star, softer than its lines to other words.
+      var home = !sel && focus.kind === 'topic' && focus.box, at = home ? starAt(focus) : null;
+      ctx.globalAlpha = (home ? 0.3 : 0.6) * Math.min(1, o.a * 1.1) * focus.a; if (ctx.globalAlpha > 0.01) curve(home ? { sx: at[0], sy: at[1] } : focus, o, i % 2 ? 0.14 : -0.14);
     });
     threads.forEach(function (p) {
       p.topics.forEach(function (t) { ctx.strokeStyle = t.color; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.5 * p.a * p.c; if (ctx.globalAlpha > 0.01) curve(p, t, 0.1); });
@@ -893,15 +923,29 @@
     var z = Math.pow(cam.k, 0.8); // words grow a little slower than the map
     return [t.sx + t.ox * z, t.sy];
   }
-  function shown(t) { return t.box ? t.a * ease(Math.max(0, Math.min(1, t.out * 2 - 1))) * Math.max(0, 1 - t.b * 3) : 0; }
+  function grown(t) { return ease(Math.max(0, Math.min(1, t.out * 2 - 1))); }
+  function shown(t) { return t.box ? t.a * grown(t) * Math.max(0, 1 - t.b * 3) : 0; }
   function wordLines() {
+    var word = hover && hover.kind === 'topic' ? hover : null;
+    webs.forEach(function (l) {
+      var mine = word && (l.p === word || l.q === word);
+      if (l.faint && !mine) return;
+      var on = Math.min(shown(l.p), shown(l.q)); if (on < 0.01) return;
+      var p = starAt(l.p), q = starAt(l.q), alpha = mine ? 0.95 : (l.home ? 0.24 : 0.34) + 0.08 * Math.min(4, l.n - 1);
+      ctx.lineWidth = (mine ? 1.2 : tall ? 0.75 : 0.95) + 0.22 * Math.min(4, l.n - 1); ctx.globalAlpha = alpha * on * (word && !mine ? 0.4 : 1);
+      if (l.home) ctx.strokeStyle = l.p.color;
+      else { var g = ctx.createLinearGradient(p[0], p[1], q[0], q[1]); g.addColorStop(0, l.p.color); g.addColorStop(1, l.q.color); ctx.strokeStyle = g; }
+      // Lines inside a cluster are straight; the ones between clusters swing in an arc.
+      var bend = l.home ? 0 : p[0] < q[0] ? 0.12 : -0.12;
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo((p[0] + q[0]) / 2 + (q[1] - p[1]) * bend, (p[1] + q[1]) / 2 - (q[0] - p[0]) * bend, q[0], q[1]); ctx.stroke();
+    });
     areas.forEach(function (a) {
       ctx.strokeStyle = a.color; ctx.lineWidth = tall ? 0.9 : 1.15;
       (a.lines || []).forEach(function (l) {
         var on = Math.min(shown(l[0]), shown(l[1])); if (on < 0.01) return;
         var p = starAt(l[0]), q = starAt(l[1]), d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, gap = Math.min(d / 3, 5), x = (q[0] - p[0]) / d, y = (q[1] - p[1]) / d;
         // Lines grow from star to star and stop just short of them.
-        ctx.globalAlpha = 0.55 * on;
+        ctx.globalAlpha = 0.55 * on * (word ? 0.5 : 1); on = Math.min(grown(l[0]), grown(l[1]));
         ctx.beginPath(); ctx.moveTo(p[0] + x * gap, p[1] + y * gap); ctx.lineTo(p[0] + x * (gap + (d - gap * 2) * on), p[1] + y * (gap + (d - gap * 2) * on)); ctx.stroke();
       });
     });
