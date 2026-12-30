@@ -3,20 +3,13 @@
 # A new paper joins the map by itself when one of its `keywords` (in _publications)
 # matches a `keywords` entry below, ignoring case. To place a paper under a topic
 # its keywords do not mention, add the start of its title to `papers`.
-# `area` is one of the ids under `areas`. `projects` also fills the Projects
-# section of the About Us page.
-
-areas:
-  - { id: agents, label: Multimodal Agents, color: '#1a5fd6' }
-  - { id: world, label: World Foundation Models, color: '#7440c9' }
-  - { id: physical, label: Physical Intelligence, color: '#c84a12' }
-  - { id: efficient, label: Efficient On-Device Intelligence, color: '#0a7f74' }
-  - { id: human, label: Safe & Human-Centered AI, color: '#b82565' }
+# Clusters are not listed anywhere: the page finds them from the topics that papers
+# share. A `broad` topic cuts across fields (a method, a kind of evaluation), so it
+# counts for little there. `projects` also fills the Projects section of the page.
 
 topics:
   - id: video
     label: Video understanding
-    area: agents
     keywords: ["Video Recognition", "Video LMM", "Video LLM", "Video Understanding"]
     papers:
       - "Supervising Neural Attention Models for Video Captioning by Human Gaze Data"
@@ -39,7 +32,6 @@ topics:
       - "SENTRY"
   - id: video-qa
     label: Video QA
-    area: agents
     keywords: ["Video QA", "VideoQA"]
     papers:
       - "TGIF-QA"
@@ -49,7 +41,6 @@ topics:
       - "Long Story Short"
   - id: audio
     label: Audio and speech
-    area: agents
     keywords: ["Audio", "Speech", "AudioLLM"]
     papers:
       - "Automatic Curation of Large-Scale Datasets for Audio-Visual Representation Learning"
@@ -62,7 +53,6 @@ topics:
       - "Do Language Models Associate Sound with Meaning? A Multimodal Study of Sound Symbolism"
   - id: visual-reasoning
     label: Visual reasoning
-    area: agents
     keywords: ["Visual Reasoning", "Visual Grounding", "Multimodal Reasoning"]
     papers:
       - "TGIF-QA"
@@ -76,7 +66,7 @@ topics:
       - "What MLLMs Learn about When they Learn about Multimodal Reasoning"
   - id: commonsense
     label: Commonsense
-    area: agents
+    broad: true
     keywords: ["Commonsense", "Commonsense Reasoning", "Commonsense Knowledge"]
     papers:
       - "MERLOT: Multimodal Neural Script Knowledge Models"
@@ -90,7 +80,7 @@ topics:
       - "Multimodal UNcommonsense"
   - id: ambiguity
     label: Ambiguity
-    area: agents
+    broad: true
     keywords: ["Ambiguity"]
     papers:
       - "CLARA"
@@ -99,7 +89,6 @@ topics:
       - "What Users Leave Unsaid"
   - id: stories
     label: Visual stories
-    area: agents
     keywords: ["Visual Storytelling"]
     papers:
       - "A Memory Network Approach for Story-based Temporal Summarization of 360° Videos"
@@ -107,7 +96,6 @@ topics:
       - "Transitional Adaptation of Pretrained Models for Visual Storytelling"
   - id: panoramic
     label: 360° video
-    area: agents
     keywords: ["Panoramic Video"]
     papers:
       - "A Memory Network Approach for Story-based Temporal Summarization of 360° Videos"
@@ -115,14 +103,13 @@ topics:
       - "Pano-AVQA"
   - id: egocentric
     label: Egocentric vision
-    area: agents
+    broad: true
     keywords: ["Egocentric"]
     papers:
       - "EgoSpeak"
       - "GuideDog"
   - id: retrieval
     label: Retrieval
-    area: agents
     keywords: ["Information Retrieval", "Multimodal Retrieval", "Image Retrieval"]
     papers:
       - "End-to-end Concept Word Detection for Video Captioning, Retrieval, and Question Answering"
@@ -133,7 +120,6 @@ topics:
       - "NMIXX"
   - id: llm-agents
     label: LLM agents
-    area: agents
     keywords: ["LLM Agents", "Agentic AI", "Agent"]
     papers:
       - "Persona Dynamics"
@@ -143,7 +129,6 @@ topics:
       - "SENTRY"
   - id: math
     label: Math reasoning
-    area: agents
     keywords: ["Math", "Math Reasoning"]
     papers:
       - "Explain with Visual Keypoints Like a Real Mentor! A Benchmark for Multimodal Solution Explanation"
@@ -154,7 +139,6 @@ topics:
       - "Soohak"
   - id: reasoning
     label: Chain of thought
-    area: agents
     keywords: ["CoT", "Chain-of-thought"]
     papers:
       - "Symbolic Chain-of-Thought Distillation"
@@ -164,7 +148,6 @@ topics:
       - "Revisiting the Uniform Information Density Hypothesis in LLM Reasoning"
   - id: documents
     label: Charts and documents
-    area: agents
     keywords: ["Document", "Chart Generation"]
     papers:
       - "C^2 : Scalable Auto-Feedback for LLM-based Chart Generation"
@@ -173,7 +156,6 @@ topics:
       - "STAGE"
   - id: pretraining
     label: Multimodal pretraining
-    area: agents
     keywords: ["Multimodal Pretraining"]
     papers:
       - "MERLOT: Multimodal Neural Script Knowledge Models"
@@ -184,31 +166,19 @@ topics:
       - "Multimodal C4"
       - "Are Any-to-Any Models More Consistent Across Modality Transfers Than Specialists?"
       - "A Matched-Budget Audit Framework for Recaptioned Image-Text Supervision Distributions"
-  - id: science
-    label: AI for science
-    area: agents
-    keywords: ["AI for Science"]
-    papers:
-      - "When AI Co-Scientists Fail"
-      - "Judging What We Cannot Solve"
-      - "ResearchMath-14K"
-      - "Soohak"
   - id: interfaces
     label: Web and UI
-    area: agents
     keywords: ["WebUI", "UI/UX"]
     papers:
       - "Do MLLMs Capture How Interfaces Guide User Behavior? A Benchmark for Multimodal UI/UX Design Understanding"
       - "A11YN"
   - id: world-models
     label: World models
-    area: world
     keywords: ["World Models"]
     papers:
       - "PonderPounce-WM"
   - id: image-gen
     label: Image generation
-    area: world
     keywords: ["Image Generation", "Text-to-Image"]
     papers:
       - "Navigating Text-To-Image Customization"
@@ -219,13 +189,11 @@ topics:
       - "Negation Without Confusion"
   - id: video-gen
     label: Video generation
-    area: world
     keywords: ["Video Generation"]
     papers:
       - "V.I.P."
   - id: diffusion
     label: Diffusion
-    area: world
     keywords: ["Diffusion"]
     papers:
       - "Navigating Text-To-Image Customization"
@@ -237,23 +205,20 @@ topics:
       - "TIPO"
   - id: motion
     label: Human motion
-    area: world
     keywords: ["Human Motion", "HOI"]
     papers:
       - "DisCoRD"
       - "SceneAdapt"
       - "JointHOI"
   - id: three-d
-    label: 3D and CAD
-    area: world
-    keywords: ["3D Generation", "CAD Generation"]
+    label: 3D generation
+    keywords: ["3D Generation"]
     papers:
       - "DEEPTalk"
-      - "Self-Improving CAD Generation Agents with Finite Element Analysis as Feedback"
       - "JointHOI"
   - id: autoregressive
     label: Autoregressive models
-    area: world
+    broad: true
     keywords: ["Autoregressive"]
     papers:
       - "Teaching Metric Distance to Autoregressive Multimodal Foundational Models"
@@ -261,14 +226,13 @@ topics:
       - "Real-Time Execution with Autoregressive Policies"
   - id: personalization
     label: Personalization
-    area: world
     keywords: ["Personalization"]
     papers:
       - "Navigating Text-To-Image Customization"
       - "Layout-and-Retouch"
   - id: simulation
     label: Simulation
-    area: world
+    broad: true
     keywords: ["Simulation", "FEA"]
     papers:
       - "VisEscape"
@@ -276,7 +240,6 @@ topics:
       - "Self-Improving CAD Generation Agents with Finite Element Analysis as Feedback"
   - id: vla
     label: Vision-language-action
-    area: physical
     keywords: ["VLA", "Vision-Language-Action"]
     papers:
       - "D2E: Scaling Vision-Action Pretraining on Desktop Data for Transfer to Embodied AI"
@@ -287,7 +250,6 @@ topics:
       - "PonderPounce-WM"
   - id: robot-learning
     label: Robot learning
-    area: physical
     keywords: ["Robot Learning"]
     papers:
       - "D2E: Scaling Vision-Action Pretraining on Desktop Data for Transfer to Embodied AI"
@@ -297,7 +259,6 @@ topics:
       - "PonderPounce-WM"
   - id: navigation
     label: Robot navigation
-    area: physical
     keywords: ["Navigation"]
     papers:
       - "Zero-shot Active Visual Search"
@@ -306,7 +267,6 @@ topics:
       - "CostNav"
   - id: humanoids
     label: Humanoids
-    area: physical
     keywords: ["Humanoid"]
     papers:
       - "K-pop Demon Robots"
@@ -314,7 +274,6 @@ topics:
       - "HumanoidToolBench"
   - id: hri
     label: Human-robot interaction
-    area: physical
     keywords: ["Human-Robot Interaction"]
     papers:
       - "CLARA"
@@ -323,7 +282,6 @@ topics:
       - "Baymax in Reality"
   - id: embodied
     label: Embodied agents
-    area: physical
     keywords: ["Embodied AI", "EmbodiedAI"]
     papers:
       - "CANVAS"
@@ -333,14 +291,13 @@ topics:
       - "HumanoidToolBench"
   - id: industrial
     label: Industrial AI
-    area: physical
     keywords: ["Industrial AI", "Industrial Application"]
     papers:
       - "SlumpGuard"
       - "SENTRY"
   - id: distillation
     label: Distillation
-    area: efficient
+    broad: true
     keywords: ["Distillation"]
     papers:
       - "Symbolic Chain-of-Thought Distillation"
@@ -350,7 +307,7 @@ topics:
       - "V.I.P."
   - id: small-models
     label: Small models
-    area: efficient
+    broad: true
     keywords: ["Efficient AI", "Model Lightweighting"]
     papers:
       - "Parameter Efficient Multimodal Transformers for Video Representation Learning"
@@ -359,14 +316,14 @@ topics:
       - "Small Models Scout Bottleneck Order for Large-Model Data Control"
   - id: adaptation
     label: Low-rank adaptation
-    area: efficient
+    broad: true
     keywords: ["PEFT", "Low-rank Adaptation"]
     papers:
       - "Navigating Text-To-Image Customization"
       - "SEAL"
   - id: curation
     label: Data curation
-    area: efficient
+    broad: true
     keywords: ["Data Curation", "Video Dataset Curation"]
     papers:
       - "Automatic Curation of Large-Scale Datasets for Audio-Visual Representation Learning"
@@ -375,14 +332,14 @@ topics:
       - "A Matched-Budget Audit Framework for Recaptioned Image-Text Supervision Distributions"
   - id: active-learning
     label: Active learning
-    area: efficient
+    broad: true
     keywords: ["Active Learning"]
     papers:
       - "Diffusion-Driven Two-Stage Active Learning for Low-Budget Semantic Segmentation"
       - "Random Is Hard to Beat"
   - id: real-time
     label: Real-time AI
-    area: efficient
+    broad: true
     keywords: ["Real-Time Execution"]
     papers:
       - "ActionSwitch"
@@ -392,7 +349,7 @@ topics:
       - "SENTRY"
   - id: self-supervised
     label: Self-supervised learning
-    area: efficient
+    broad: true
     keywords: ["Self-Supervised Learning"]
     papers:
       - "MERLOT: Multimodal Neural Script Knowledge Models"
@@ -400,7 +357,7 @@ topics:
       - "Self-Supervised Learning of Compressed Video Representations"
   - id: architecture
     label: Network architecture
-    area: efficient
+    broad: true
     keywords: ["Mechanistic Interpretability", "Transformers", "Transformer"]
     papers:
       - "Parameter Efficient Multimodal Transformers for Video Representation Learning"
@@ -408,14 +365,13 @@ topics:
       - "Reader"
   - id: decoding
     label: Decoding
-    area: efficient
+    broad: true
     keywords: ["Lookahead Decoding"]
     papers:
       - "NeuroLogic A* esque Decoding"
       - "VLIS"
   - id: safety
     label: AI safety
-    area: human
     keywords: ["AI Safety", "Safety", "Safety Detection"]
     papers:
       - "PROSOCIALDIALOG"
@@ -427,7 +383,6 @@ topics:
       - "SafeBranch"
   - id: preference
     label: Preference alignment
-    area: human
     keywords: ["DPO", "Alignment", "LLM Alignment", "RLAIF", "Human Preference", "Preference Learning"]
     papers:
       - "Aligning Large Language Models by On-Policy Self-Judgment"
@@ -439,7 +394,7 @@ topics:
       - "SafeBranch"
   - id: rl
     label: Reinforcement learning
-    area: human
+    broad: true
     keywords: ["Reinforcement Learning"]
     papers:
       - "Fusing Pre-trained Language Models with Multimodal Prompts through Reinforcement Learning"
@@ -447,7 +402,6 @@ topics:
       - "Persona Dynamics"
   - id: facts
     label: Fact verification
-    area: human
     keywords: ["Fact Verification", "Fact checking", "Misinformation"]
     papers:
       - "How to Train Your Fact Verifier"
@@ -455,7 +409,6 @@ topics:
       - "Verifying the Verifiers"
   - id: personas
     label: Personas
-    area: human
     keywords: ["Personality"]
     papers:
       - "Pearl"
@@ -464,7 +417,6 @@ topics:
       - "The Wedge Questions"
   - id: dialogue
     label: Conversation
-    area: human
     keywords: ["Conversation", "Dialog", "Dialogue", "Dialogue System", "Chatbot"]
     papers:
       - "PROSOCIALDIALOG"
@@ -478,7 +430,6 @@ topics:
       - "Speaking Beyond Language"
   - id: emotional
     label: Emotional support
-    area: human
     keywords: ["Psychological Counseling"]
     papers:
       - "Can Large Language Models be Good Emotional Supporter? Mitigating Preference Bias on Emotional Support Conversation"
@@ -486,7 +437,6 @@ topics:
       - "Baymax in Reality"
   - id: multilingual
     label: Multilingual AI
-    area: human
     keywords: ["Multilingual", "Cross-lingual"]
     papers:
       - "Towards Visual Text Design Transfer Across Languages"
@@ -498,14 +448,12 @@ topics:
       - "ConlangBench"
   - id: korean
     label: Korean language models
-    area: human
     keywords: ["korean-LLM"]
     papers:
       - "HyperCLOVA X Technical Report"
       - "Redefining Evaluation Standards"
   - id: nonverbal
     label: Nonverbal cues
-    area: human
     keywords: ["Nonverbal Conversation"]
     papers:
       - "SMILE"
@@ -513,7 +461,7 @@ topics:
       - "Mind the Motions"
   - id: education
     label: Education
-    area: human
+    broad: true
     keywords: ["Education", "Knowledge Tracing"]
     papers:
       - "Large Language Models are Students at Various Levels"
@@ -522,14 +470,13 @@ topics:
       - "Right at My Level"
   - id: accessibility
     label: Accessibility
-    area: human
+    broad: true
     keywords: ["Accessibility"]
     papers:
       - "GuideDog"
       - "A11YN"
   - id: health
-    label: Health and medicine
-    area: human
+    label: Medicine and health
     keywords: ["Medical", "Biomedical"]
     papers:
       - "TimesVector"
@@ -538,14 +485,13 @@ topics:
       - "Baymax in Reality"
   - id: fairness
     label: Fairness and culture
-    area: human
     keywords: ["Fairness", "Societal Implications"]
     papers:
       - "Investigating Counterfactual Unfairness in LLMs towards Identities through Humor"
       - "The Wedge Questions"
   - id: bias
     label: Model bias
-    area: human
+    broad: true
     keywords: ["Debiasing"]
     papers:
       - "MASS"
@@ -553,7 +499,7 @@ topics:
       - "Negation Without Confusion"
   - id: benchmarks
     label: Benchmarks
-    area: human
+    broad: true
     keywords: ["Benchmark", "LLM Evaluation", "Evaluation", "Evaluation Harness"]
     papers:
       - "Selective Vision is the Challenge for Visual Reasoning"
@@ -576,18 +522,180 @@ topics:
       - "HumanoidToolBench"
   - id: privacy
     label: Unlearning and watermarks
-    area: human
     keywords: ["Unlearning", "Privacy", "Watermark"]
     papers:
       - "SEAL"
       - "DUSK"
   - id: instructions
     label: Instruction following
-    area: human
     keywords: ["Instruction Following"]
     papers:
       - "STAGE"
       - "Instruction Following with Composable Constraints"
+  - id: robotics
+    label: Robotics
+    keywords: ["Robotics", "Robotic"]
+    papers:
+      - "Zero-shot Active Visual Search"
+      - "CLARA"
+      - "CANVAS"
+      - "Subtle Risks, Critical Failures"
+      - "K-pop Demon Robots"
+      - "Baymax in Reality"
+      - "D2E: Scaling Vision-Action Pretraining on Desktop Data for Transfer to Embodied AI"
+      - "XNav-Pipe"
+      - "vla-eval"
+      - "MicroVLA"
+      - "SafeBranch"
+      - "Same Trajectory, Contradictory Rewards"
+      - "CostNav"
+      - "Real-Time Execution with Autoregressive Policies"
+      - "PonderPounce: A Pretrained MLLM as an Episode Context Engine for Robot Control"
+      - "HumanoidToolBench"
+      - "PonderPounce-WM"
+  - id: forecasting
+    label: Forecasting
+    keywords: ["Forecasting", "Time Series Forecasting"]
+    papers: []
+  - id: digital-twins
+    label: Digital twins
+    keywords: ["Digital Twin"]
+    papers: []
+  - id: research-math
+    label: Research-level math
+    keywords: ["Research Math"]
+    papers:
+      - "Judging What We Cannot Solve"
+      - "ResearchMath-14K"
+      - "Soohak"
+  - id: verification
+    label: AI for science
+    keywords: ["AI for Science"]
+    papers:
+      - "TimesVector"
+      - "How well do large language model-based chatbots perform in oral and maxillofacial radiology?"
+      - "When AI Co-Scientists Fail"
+      - "Scalp Diagnostic System With Label-Free Segmentation and Training-Free Image Translation"
+      - "Judging What We Cannot Solve"
+      - "Self-Improving CAD Generation Agents with Finite Element Analysis as Feedback"
+      - "ResearchMath-14K"
+      - "Soohak"
+  - id: engineering
+    label: Engineering design
+    keywords: ["CAD Generation", "FEA"]
+    papers:
+      - "SlumpGuard"
+      - "Self-Improving CAD Generation Agents with Finite Element Analysis as Feedback"
+  - id: exploration
+    label: Games and exploration
+    keywords: ["Games"]
+    papers:
+      - "Persona Dynamics"
+      - "VisEscape"
+  - id: code
+    label: Code generation
+    keywords: ["Code Generation"]
+    papers:
+      - "Language Models as Compilers"
+      - "C^2 : Scalable Auto-Feedback for LLM-based Chart Generation"
+      - "Self-Improving CAD Generation Agents with Finite Element Analysis as Feedback"
+      - "A11YN"
+      - "STAGE"
+  - id: interactive
+    label: Interactive reasoning
+    broad: true
+    keywords: ["Interactive Reasoning"]
+    papers:
+      - "Don't Look Only Once"
+      - "What Users Leave Unsaid"
+
+# Papers shown under "Selected papers", next to every award, oral and spotlight, which
+# come from `conference` in _publications by themselves. Highly cited means 200 or more
+# citations in OpenAlex (30 December 2026). Recent picks are the editor's choice.
+selected:
+  - paper: "WILDGUARD"
+    why: Highly cited
+  - paper: "TGIF-QA"
+    why: Highly cited
+  - paper: "WILDTEAMING"
+    why: Highly cited
+  - paper: "A Joint Sequence Fusion Model"
+    why: Highly cited
+  - paper: "Symbolic Chain-of-Thought"
+    why: Highly cited
+  - paper: "Multimodal C4"
+    why: Highly cited
+  - paper: "End-to-end Concept Word Detection"
+    why: Highly cited
+  - paper: "PROSOCIALDIALOG"
+    why: Highly cited
+  - paper: "D2E"
+    why: Recent
+  - paper: "Real-Time Execution"
+    why: Recent
+  - paper: "CostNav"
+    why: Recent
+  - paper: "Soohak"
+    why: Recent
+  - paper: "GuideDog"
+    why: Recent
+  - paper: "SENTRY"
+    why: Recent
+  - paper: "Teaching Metric Distance"
+    why: Recent
+
+# The 3D scene in the middle of a cluster belongs to the topic that is most the cluster's
+# own. The scenes are modelled in javascripts/research-map-3d.js.
+scenes:
+  - id: robot
+    topics: [robotics, vla, robot-learning, navigation, humanoids, hri, embodied]
+    about: "A humanoid moves a parcel while a delivery robot drives its route, inspired by HumanoidToolBench and CostNav. Our own illustration, not a figure from the papers."
+  - id: science
+    topics: [verification, research-math, math, health, engineering]
+    about: "A double helix over the surface of a turning cubic polynomial, inspired by TimesVector and ResearchMath-14K. Our own illustration, not a figure from the papers."
+  - id: video
+    topics: [video, video-qa, pretraining, stories, panoramic]
+    about: "A strip of film turns around its own sound, inspired by MERLOT Reserve and Pano-AVQA. Our own illustration, not a figure from the papers."
+  - id: language
+    topics: [multilingual, korean, retrieval, reasoning]
+    about: "A globe of scripts passing messages, inspired by MASS, MAVL and our work on language-mixed chain of thought. Our own illustration, not a figure from the papers."
+  - id: talk
+    topics: [dialogue, emotional, personas, audio, nonverbal]
+    about: "Two figures trade words, a voice and a feeling, inspired by SODA, EgoSpeak and CACTUS. Our own illustration, not a figure from the papers."
+  - id: balance
+    topics: [preference, safety, fairness]
+    about: "Two answers are weighed and the preferred one lights up, inspired by i-SRT and WildGuard. Our own illustration, not a figure from the papers."
+  - id: diffusion
+    topics: [diffusion, image-gen, motion, personalization, three-d]
+    about: "Noise settles into a dancer, inspired by DisCoRD and SceneAdapt. Our own illustration, not a figure from the papers."
+  - id: vision
+    topics: [visual-reasoning, ambiguity, interactive]
+    about: "An eye marks the object it is reasoning about, inspired by v1 and Selective Vision. Our own illustration, not a figure from the papers."
+
+# Directions the lab is starting, shown as small clusters of their own. `topics` stand
+# by this cluster whatever papers they have. `projects` are the Experimental Projects of
+# projects.html. Delete an entry once its papers form a cluster by themselves.
+starting:
+  - topics: [simulation, forecasting, digital-twins]
+    label: Simulation and forecasting
+    scene: city
+    about: "A small city runs through its day while possible futures fan out behind it, inspired by KO-OP. Our own illustration."
+    projects:
+      - title: KO-OP
+        about: Korea as one 3D world in the browser, built from open data, with simulated residents
+        image: map/exp-koop.webp
+        url: https://yj-yu.github.io/koreaworld-rpg/project/?lang=en
+        topics: [simulation, forecasting, digital-twins]
+      - title: ETAVERSE
+        about: Open-source 3D worlds based on real campuses and neighborhoods
+        image: map/exp-etaverse.webp
+        url: https://pi.snu.ac.kr/univ-rpg/
+        topics: [simulation, digital-twins]
+      - title: PhysHarm
+        about: Physical harm by embodied agents, measured in a physics simulation
+        image: map/exp-physharm.webp
+        url: https://physharm.vercel.app/
+        topics: [simulation, safety, embodied, humanoids]
 
 projects:
   - kind: grants
