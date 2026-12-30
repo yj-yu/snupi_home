@@ -612,12 +612,10 @@ topics:
 # Papers shown under "Selected papers", next to every award, oral and spotlight, which
 # come from `conference` in _publications by themselves. Highly cited means 200 or more
 # citations in OpenAlex (30 December 2026). Recent picks are the editor's choice.
+# Only papers with Youngjae Yu among the authors belong here, so WildGuard and WildTeaming
+# are left out.
 selected:
-  - paper: "WILDGUARD"
-    why: Highly cited
   - paper: "TGIF-QA"
-    why: Highly cited
-  - paper: "WILDTEAMING"
     why: Highly cited
   - paper: "A Joint Sequence Fusion Model"
     why: Highly cited
@@ -664,7 +662,7 @@ scenes:
     about: "Two figures trade words, a voice and a feeling, inspired by SODA, EgoSpeak and CACTUS. Our own illustration, not a figure from the papers."
   - id: balance
     topics: [preference, safety, fairness]
-    about: "Two answers are weighed and the preferred one lights up, inspired by i-SRT and WildGuard. Our own illustration, not a figure from the papers."
+    about: "Two answers are weighed and the preferred one lights up, inspired by i-SRT and Representation Bending. Our own illustration, not a figure from the papers."
   - id: diffusion
     topics: [diffusion, image-gen, motion, personalization, three-d]
     about: "Noise settles into a dancer, inspired by DisCoRD and SceneAdapt. Our own illustration, not a figure from the papers."
