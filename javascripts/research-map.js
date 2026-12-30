@@ -1,5 +1,5 @@
 /*
- * Research map on the About Us page.
+ * Research map on the About Us page, and its small version on Home.
  *
  * Reads research-map.json (built by Jekyll from _publications and
  * _data/research_map.yml) and draws it on one canvas. Every paper is a star.
@@ -8,6 +8,9 @@
  * sit around each cluster, and lines join papers that share topics. Picking a
  * cluster opens it: its papers ride two rings around a small 3D scene. Picking a topic
  * gathers its papers. The scenes live in research-map-3d.js, loaded once the map is near.
+ *
+ * With data-mini (Home page) the same clusters stand in one small garland, each with its
+ * first word. It only links to the full map, so it has no panel, search or zoom.
  */
 (function () {
   'use strict';
@@ -19,7 +22,7 @@
   var stage = $('.rmap-stage'), canvas = $('.rmap-canvas'), ctx = canvas.getContext('2d');
   var panel = $('.rmap-panel'), tip = $('.rmap-tip'), status = $('.rmap-status');
   var search = $('.rmap-search'), more = $('.rmap-more');
-  var base = root.dataset.base || '';
+  var base = root.dataset.base || '', mini = 'mini' in root.dataset;
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var family = getComputedStyle(root).fontFamily;
   var INK = '#152746', PAGE = pageColor(); // the canvas is transparent, so the map sits on the page itself
@@ -323,9 +326,24 @@
     return left;
   }
 
+  // The small version: clusters hang left to right like a garland, in rows of three on phones.
+  function garland() {
+    var n = areas.length, cols = tall ? 3 : n, rows = Math.ceil(n / cols), cw = W / cols, ch = H / rows, px = tall ? 11.5 : 12.5;
+    unit = 1;
+    areas.forEach(function (a, i) {
+      var t = a.topics[0], c = i % cols, dip = tall ? (c === 1 ? 7 : -2) : (c % 2 ? 13 : -13);
+      a.R = Math.min(cw * 0.45, (ch - (tall ? 28 : 54)) / 2.4);
+      a.x = (c + 0.5) * cw; a.y = Math.floor(i / cols) * ch + ch / 2 - 11 + dip;
+      if (!t) return;
+      setFont(px, 700); t.px = px * Math.min(1, cw * (tall ? 0.98 : 1.3) / ctx.measureText(t.label).width);
+      setFont(t.px, 700); var half = ctx.measureText(t.label).width / 2 + 3;
+      t.x = Math.max(half, Math.min(W - half, a.x)); t.y = a.y + a.R * 1.16 + 9;
+    });
+  }
+
   function layout() {
-    var s = spots(), tries = 0, left = 1, taken;
-    unit = tall ? Math.max(0.9, W / 390) * 1.12 : Math.min(1.3, 1.16 * Math.sqrt(W * H / (1240 * 740)));
+    var s = mini ? garland() : spots(), tries = 0, left = mini ? 0 : 1, taken;
+    if (!mini) unit = tall ? Math.max(0.9, W / 390) * 1.12 : Math.min(1.3, 1.16 * Math.sqrt(W * H / (1240 * 740)));
     while (left && tries < 14) {
       taken = [{ x: tall ? 90 : 75, y: H - 30, w: tall ? 180 : 150, h: 60 }]; left = 0; // the zoom buttons
       areas.forEach(function (a, i) {
@@ -370,7 +388,7 @@
         var two = n > 6, low = two ? i % 2 : 1, ring = two ? (low ? n >> 1 : n - (n >> 1)) : n, h = (two ? i >> 1 : i) / ring * Math.PI * 2 + low * Math.PI / ring;
         p.ux = Math.cos(h); p.uz = Math.sin(h); p.uy = low ? 0.8 : -0.8;
         p.dx *= f; p.dy *= f; p.dz *= f;
-        p.r = (tall ? 1.9 : 2.8) * (p.mark ? 1.3 : 1); p.phase = i * 1.7;
+        p.r = (mini ? 1.3 : tall ? 1.9 : 2.8) * (p.mark ? 1.3 : 1); p.phase = i * 1.7;
       });
       var want = 1.5 / Math.pow(Math.max(2, n), 1 / 3);
       for (var k = 0; k < 90; k++) {
@@ -498,7 +516,7 @@
     all.forEach(function (n) { n.tb = 0; n.tc = 0; n.ta = 1; n.grow = 1; });
     if (hover && hover.kind === 'area') hover.grow = 1.09;
     papers.forEach(function (p) { p.orb = false; });
-    topics.forEach(function (t) { t.ts = sizeFor(t.n); });
+    topics.forEach(function (t) { t.ts = t.px || sizeFor(t.n); });
     projects.forEach(function (p) { p.ta = 0; });
     ground = 1;
 
@@ -551,7 +569,7 @@
       set.forEach(function (n) { n.ta = 1; if (mode === 'projects') n.topics.forEach(function (t) { t.ta = 0.85; }); });
       gather(set, null, { home: true, share: tall ? 0.4 : 0.36, max: 146, gap: tall ? 7 : 14 });
     }
-    if (hover && !hover.tb && (mode === 'all' || mode === 'query')) spotlight(all);
+    if (!mini && hover && !hover.tb && (mode === 'all' || mode === 'query')) spotlight(all);
     canvas.style.touchAction = userZoom && !sel ? 'none' : 'pan-y';
     if (calm) snap(all);
     wake();
@@ -705,11 +723,11 @@
     contours.forEach(function (c) {
       var on = cam.g * (sel ? 0.8 : 0.35 + 0.65 * c.area.a);
       ctx.strokeStyle = c.color; ctx.lineWidth = 0.9 / cam.k;
-      c.paths.forEach(function (p, i) { ctx.globalAlpha = (0.15 + i * 0.03) * on; ctx.stroke(p); });
+      c.paths.forEach(function (p, i) { ctx.globalAlpha = (0.15 + i * 0.03) * on * (mini ? 0.5 : 1); ctx.stroke(p); });
     });
     ctx.restore();
     // The land fades out before the edge, so the map has no frame.
-    var rim = tall ? 26 : 90;
+    var rim = mini ? 34 : tall ? 26 : 90;
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out';
     [[0, 0, rim, 0], [W, 0, W - rim, 0], [0, 0, 0, rim], [0, H, 0, H - rim]].forEach(function (q) {
       var g = ctx.createLinearGradient(q[0], q[1], q[2], q[3]); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -800,7 +818,7 @@
     if (!solid || solid.lost) return;
     var near = null, far = 1e9, built = false; beat++;
     // Slow devices refresh the scenes less often; the map itself stays smooth.
-    stride = pace > 0.04 ? 8 : pace > 0.027 ? 4 : 2;
+    stride = pace > 0.04 ? 8 : pace > 0.027 ? 4 : mini ? 3 : 2;
     if (!sel && cam.k > 1.5) areas.forEach(function (a) { var d = Math.hypot(a.sx - cam.free / 2, a.sy - H / 2); if (d < far) { far = d; near = a; } });
     areas.forEach(function (a, i) {
       var open = ease(Math.min(1, a.b)), on = a.a * (sel ? 1 : Math.max(0, Math.min(1, ((a.born || 0) - 0.15) * 5))) * (sel && sel !== a ? 1 - cam.g : 1);
@@ -1172,11 +1190,13 @@
   /* ---------- start ---------- */
 
   function start(data) {
-    build(data); controls(); ready = true; status.textContent = '';
+    build(data); if (mini) shrink(); else controls();
+    ready = true; if (status) status.textContent = '';
     papers.forEach(function (p) { p.w = p.tw = calm ? 1 : 0; });
     areas.forEach(function (a) { a.born = calm ? 1 : 0; });
-    resize(); listen(); loadScenes();
-    if (/^#map\//.test(location.hash) && fromHash()) { root.scrollIntoView(); gatherSky(0); }
+    resize(); if (mini) follow(); else listen();
+    loadScenes();
+    if (!mini && /^#map\//.test(location.hash) && fromHash()) { root.scrollIntoView(); gatherSky(0); }
     else if (!calm) {
       // The papers fly in and form their clusters once, when most of the map is on screen.
       new IntersectionObserver(function (es, o) {
@@ -1184,6 +1204,25 @@
       }, { threshold: 0.3 }).observe(stage);
     }
     new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; last = performance.now(); wake(); }).observe(stage);
+  }
+  function shrink() {
+    areas.forEach(function (a) { a.topics = a.topics.slice(0, 1); });
+    topics = areas.map(function (a) { return a.topics[0]; }).filter(Boolean);
+    topics.forEach(function (t) { t.rank = 0; });
+    projects = [];
+    bridges = areas.slice(1).map(function (a, i) { return { a: areas[i], b: a, n: 9 }; });
+  }
+  function follow() {
+    // The cluster under the pointer comes forward; the click itself is an ordinary link.
+    canvas.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      var b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+      point(areas.filter(function (a) { return Math.hypot(a.sx - x, a.sy - y) < a.R * 1.3; })[0] || null, true);
+    });
+    canvas.addEventListener('pointerleave', function () { point(null, true); });
+    document.addEventListener('visibilitychange', wake);
+    var timer;
+    new ResizeObserver(function () { clearTimeout(timer); timer = setTimeout(resize, 120); }).observe(stage);
   }
   function gatherSky(gap) {
     areas.forEach(function (a, i) {
@@ -1195,11 +1234,17 @@
     if (asked) return; asked = true;
     fetch(root.dataset.src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start).catch(function (e) {
       console.error(e);
+      if (mini) { root.hidden = true; return; }
       status.textContent = 'The map could not be loaded. Reload the page, or browse the Publications page.';
     });
   }
-  if (/^#map\//.test(location.hash)) load();
-  else new IntersectionObserver(function (es, o) { if (es[es.length - 1].isIntersecting) { o.disconnect(); load(); } }, { rootMargin: '600px' }).observe(root);
+  if (mini) {
+    // Home shows its own content first; the small map follows once the page has loaded.
+    var later = function () { (window.requestIdleCallback || setTimeout)(nearby); };
+    if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
+  } else if (/^#map\//.test(location.hash)) load();
+  else nearby();
+  function nearby() { new IntersectionObserver(function (es, o) { if (es[es.length - 1].isIntersecting) { o.disconnect(); load(); } }, { rootMargin: mini ? '100px' : '600px' }).observe(root); }
 
   window.__researchMap = { get settled() { return areas.every(function (a) { return a.born >= 1; }); }, get solid() { return solid; }, nodes: function () { return areas.concat(topics, papers, projects); }, get sel() { return sel; }, get unit() { return unit; } };
 })();
