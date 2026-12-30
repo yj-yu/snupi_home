@@ -127,6 +127,23 @@
 }
 
 .side-project-game + .side-project-game { margin-top:28px; }
+
+/* Keep the project category in view when opening a shared link. */
+#human-world-model { scroll-margin-top:192px; }
+.experimental-human .game-gallery img,
+.experimental-human .game-film video { aspect-ratio:16/9; background:#071623; border-radius:4px; display:block; height:auto; width:100%; object-fit:contain; }
+.project-proposals .experimental-human .game-details .anatomy-credit { font-size:12px; color:var(--muted); margin:16px 0 0; }
+.experimental-human .game-notes a, .experimental-human .anatomy-credit a { color:#205fa9; text-decoration:underline; text-underline-offset:2px; }
+@media(max-width:600px) {
+ #human-world-model { scroll-margin-top:86px; display:flex; flex-direction:column; }
+ .experimental-human .game-details { display:contents; }
+ .experimental-human .game-heading { order:-1; flex-direction:column; align-items:flex-start; gap:6px; margin:0; padding:16px 18px; }
+ .experimental-human .game-details > p, .experimental-human .game-notes { margin-inline:18px; }
+ .experimental-human .game-gallery { margin-bottom:18px; }
+ .experimental-human .game-details > p:not(.anatomy-credit) { margin-bottom:0; }
+ .project-proposals .experimental-human .game-details .anatomy-credit { margin:16px 18px 20px; }
+}
+
 .experimental-physharm .game-gallery a { background:#fff; }
 .experimental-physharm .game-gallery img { aspect-ratio:16/9; object-fit:contain; object-position:center; }
 

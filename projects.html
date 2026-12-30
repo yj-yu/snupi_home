@@ -4,7 +4,7 @@ title: Projects
 section_id: projects
 ---
 
-<link rel="stylesheet" href="{{site.baseurl}}/css/projects.css"><div class="full site-page-hero"><div class="row"><div class="large-12 columns">{% include section-header.html title="PROJECTS" tagline=" " color="#1b2944" class="big" %}</div></div><div class="spacing"></div></div><div class="project-proposals layout-a project-tabbed" data-project-tabs>
+<link rel="stylesheet" href="{{site.baseurl}}/css/projects.css?v=2"><div class="full site-page-hero"><div class="row"><div class="large-12 columns">{% include section-header.html title="PROJECTS" tagline=" " color="#1b2944" class="big" %}</div></div><div class="spacing"></div></div><div class="project-proposals layout-a project-tabbed" data-project-tabs>
   <p class="proposal-intro">Projects in multimodal agentic AI and world foundation models, exploring how agents perceive, reason and act reliably across digital and physical systems.</p>
   <div class="project-tabs" role="tablist" aria-label="Project categories">
     <button type="button" id="research-tab" role="tab" aria-selected="true" aria-controls="research-projects" tabindex="0">Research Projects</button>
@@ -21,6 +21,32 @@ section_id: projects
     </div>
   </section>
   <section id="side-projects" role="tabpanel" aria-labelledby="side-tab" hidden>
+    <article class="side-project-game experimental-human" id="human-world-model" aria-labelledby="human-world-title">
+      <div class="game-gallery">
+        <figure class="game-film">
+          <video src="images/projects/human-world-model.mp4" poster="images/projects/human-world-model-poster.jpg" width="1280" height="720" controls muted loop playsinline preload="none" data-play-in-view aria-label="A simulated meal in seven stages, from chewing and swallowing to digestion, circulation and urine collection" aria-describedby="human-film-caption">
+            <a href="images/projects/human-world-model.mp4">Watch the silent simulation</a>
+          </video>
+          <figcaption id="human-film-caption">From a bite to a urine sample. This 25-second animation follows an unusually large meal.</figcaption>
+        </figure>
+        <figure>
+          <a href="images/projects/human-world-model-pair.jpg" target="_blank" rel="noopener"><img src="images/projects/human-world-model-pair.jpg" width="2104" height="1184" alt="Two 3D bodies 45 minutes after eating. With 60 and 30 grams of carbohydrate, simulated blood glucose is 119.2 and 104.1 mg/dL, respectively." loading="lazy"></a>
+          <figcaption>Two portions at the same time point, 45 minutes after a meal with 60 or 30 g of carbohydrate.</figcaption>
+        </figure>
+      </div>
+      <div class="game-details">
+        <div class="game-heading">
+          <div><div class="project-label publication-venue-line">Computational Physiology</div><h3 id="human-world-title">Human World Model</h3></div>
+          <a class="game-play" href="https://yj-yu.github.io/human-worldmodel/#world" target="_blank" rel="noopener">Open 3D demo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+        </div>
+        <p>What changes if you eat half as much or take a walk after lunch? Describe a day in Korean or English, then move through time and explore a simulated body layer by layer. The model links meals, water intake and movement to changes in blood glucose, heart rate and urine output.</p>
+        <div class="game-notes">
+          <p><strong>Run a comparison</strong><a href="https://yj-yu.github.io/human-worldmodel/#world/jets/compare">Change one meal</a> and watch two versions of the same day side by side. Follow the effects from the stomach to the bladder, or <a href="https://yj-yu.github.io/human-worldmodel/#world/jets/tour">replay a single bite</a>.</p>
+          <p><strong>Check the evidence</strong>Can a model fit the average response and still miss a person’s next visit? Explore <a href="https://yj-yu.github.io/human-worldmodel/research/visits.html">a study of 36 visits</a> and the <a href="https://github.com/yj-yu/human-worldmodel">source code</a>. This experimental model has no clinical validation for individual predictions.</p>
+        </div>
+        <p class="anatomy-credit">Anatomy adapted from <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html">BodyParts3D</a>, © The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      </div>
+    </article>
     <article class="side-project-game experimental-physharm">
       <div class="game-gallery">
         <figure><a href="images/projects/physharm-hazard-demo.jpg" target="_blank" rel="noopener"><img src="images/projects/physharm-hazard-demo.jpg" alt="PhysHarm simulation showing a humanoid moving a box beside a shelf and a measured impact hazard" loading="lazy"></a><figcaption>Physical harm during task execution</figcaption></figure>
@@ -59,5 +85,5 @@ section_id: projects
   </section>
   <p class="proposal-footnote">For funded research and partnerships, see <a href="aboutus.html">Grants &amp; Industry Collaborations ↗</a>.</p>
 </div>
-<script src="{{site.baseurl}}/javascripts/project-tabs.js" defer></script>
+<script src="{{site.baseurl}}/javascripts/project-tabs.js?v=2" defer></script>
 <script src="{{site.baseurl}}/javascripts/play-in-view.js" defer></script>
